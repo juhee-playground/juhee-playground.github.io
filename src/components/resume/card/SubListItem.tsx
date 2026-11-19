@@ -162,7 +162,7 @@ const SubListItem = ({ info }: ISubListProps) => {
     : null;
 
   return (
-    <section className='print-keep my-3 pb-0.5' key={`project__${projectData.id}`}>
+    <section className={cn('print-keep pb-0.5', isPrintMode ? 'my-2' : 'my-3')} key={`project__${projectData.id}`}>
       <div className='my-1 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1'>
         <div className='flex items-center gap-2'>
           <span aria-hidden='true' className='inline-block shrink-0 text-xs font-black leading-none'>
@@ -173,7 +173,9 @@ const SubListItem = ({ info }: ISubListProps) => {
               {projectData.name}
             </Link>
           ) : (
-            <h6 className='text-xl font-semibold leading-none m-0'>{projectData.name}</h6>
+            <h6 className={cn('m-0 font-semibold leading-none', isPrintMode ? 'text-base' : 'text-xl')}>
+              {projectData.name}
+            </h6>
           )}
         </div>
 
@@ -231,15 +233,15 @@ const SubListItem = ({ info }: ISubListProps) => {
         </a>
       )}
 
-      {(projectData.keywords ?? []).length > 0 && (
-        <ul className='flex flex-wrap gap-1.5 list-none my-2 p-0'>
+      {!isPrintMode && (projectData.keywords ?? []).length > 0 && (
+        <ul className='my-2 flex list-none flex-wrap gap-1.5 p-0'>
           {projectData.keywords.map(keyword => {
             const tone = readKeywordTone(keyword.color, isDark, isPrintMode);
 
             return (
               <li key={`keyword_${projectData.id}_${keyword.id}`}>
                 <span
-                  className='inline-flex items-center px-2 py-1 border rounded-sm text-[11px] font-medium leading-none'
+                  className='inline-flex items-center rounded-sm border px-2 py-1 text-[11px] font-medium leading-none'
                   style={{
                     color: alpha(tone.accent, tone.textAlpha),
                     backgroundColor: alpha(tone.fill, tone.fillAlpha),

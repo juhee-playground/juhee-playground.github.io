@@ -4,96 +4,123 @@ import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 
+import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
 import usePrintMode from '@/hooks/usePrintMode';
 import { cn } from '@/utils/classNames';
 
 import SubListItem from './SubListItem';
 
-const CardListItem = ({ info, subInfo, filters }: ICardListProps) => {
+const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICardListProps) => {
   const companyData = info;
   const displayStart = companyData.startDate ? dayjs(companyData.startDate).format('YYYY/MM') : '';
   const displayEnd = companyData.endDate ? dayjs(companyData.endDate).format('YYYY/MM') : '';
   const { isPrintMode, mode } = usePrintMode();
   const isDark = useTheme().palette.mode === 'dark';
+  const isToyCompany = companyData.type === 'T';
+  const visibleDescriptions = isPrintMode
+    ? companyData.description.slice(0, isToyCompany ? 0 : 2)
+    : companyData.description;
 
   return (
     <>
       <div
         key={`company__${companyData.id}`}
         className={cn(
-          'flex flex-col p-4 mb-6 rounded-lg print:mb-4 print:block print:bg-white print:shadow-none',
-          isDark
-            ? 'bg-zinc-900 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.02)]'
-            : 'bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.06)]',
+          'flex flex-col rounded-lg',
+          isPrintMode ? 'mb-3 block bg-white p-1 shadow-none' : 'mb-6 p-4',
+          !isPrintMode &&
+            (isDark
+              ? 'bg-zinc-900 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.02)]'
+              : 'bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.06)]'),
           isPrintMode && `box__container--${mode}`,
         )}
         id={companyData.id}
       >
-        <div className='print-keep-with-next flex flex-col'>
-          <div className='flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1'>
-            <div className='flex items-center'>
-              <span className='text-2xl font-semibold leading-none m-0'>{companyData.name}</span>
+        {!hideCompanyHeader && (
+          <div className='print-keep-with-next flex flex-col'>
+            <div className='flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-0.5'>
+              <div className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1'>
+                <span
+                  className={cn(
+                    'm-0 font-semibold leading-none',
+                    isPrintMode ? 'text-lg' : 'text-2xl',
+                  )}
+                >
+                  {companyData.name}
+                </span>
 
-              <Box className='ml-5'>
-                <Typography variant='caption' color='text.primary' className='text-sm font-semibold leading-none m-0'>
-                  {displayStart}
-                </Typography>
-                {displayStart && (
-                  <Typography variant='caption' color='text.primary' className='text-sm leading-none m-0'>
-                    ~
-                  </Typography>
+                {isPrintMode ? (
+                  <span className='m-0 text-xs leading-none text-[#555]'>
+                    {displayStart}
+                    {displayStart && '~'}
+                    {displayEnd}
+                    {companyData.period}
+                  </span>
+                ) : (
+                  <Box className='ml-2 flex items-center'>
+                    <Typography variant='caption' color='text.primary' className='m-0 text-sm font-semibold leading-none'>
+                      {displayStart}
+                    </Typography>
+                    {displayStart && (
+                      <Typography variant='caption' color='text.primary' className='m-0 text-sm leading-none'>
+                        ~
+                      </Typography>
+                    )}
+                    <Typography variant='caption' color='text.primary' className='m-0 text-sm font-semibold leading-none'>
+                      {displayEnd}
+                    </Typography>
+                    <Typography variant='caption' color='text.primary' className='m-0 text-sm leading-none'>
+                      {companyData.period}
+                    </Typography>
+                  </Box>
                 )}
-                <Typography variant='caption' color='text.primary' className='text-sm font-semibold leading-none m-0'>
-                  {displayEnd}
-                </Typography>
-                <Typography variant='caption' color='text.primary' className='text-sm leading-none m-0'>
-                  {companyData.period}
-                </Typography>
-              </Box>
+              </div>
+
+              {companyData.type === 'C' && (
+                <p
+                  className={cn(
+                    'm-0 ml-auto flex flex-wrap items-center leading-none',
+                    isPrintMode ? 'text-xs text-[#555]' : 'text-sm',
+                  )}
+                >
+                  <span className='m-0 font-semibold'>{companyData.role}</span>
+                  <span className='m-0'> | </span>
+                  <span className='m-0 font-semibold'>{companyData.department}</span>
+                  {!isPrintMode && (
+                    <>
+                      <span className='m-0'> | 설립년도:</span>
+                      <span className='m-0 font-semibold'> {companyData.year}</span>
+                      <span className='m-0'> | 회사규모: </span>
+                      <span className='m-0 font-semibold'> {companyData.scale}</span>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
-            {companyData.type === 'C' && (
-              <p className='m-0 ml-auto flex flex-wrap items-center'>
-                <span className='text-sm font-semibold leading-none m-0'>{companyData.role}</span>
-                <span className='text-sm leading-none m-0'> | </span>
-                <span className='text-sm font-semibold leading-none m-0'>{companyData.department}</span>
-                <span className='text-sm leading-none m-0'> | 설립년도:</span>
-                <span className='text-sm font-semibold leading-none m-0'> {companyData.year}</span>
-                <span className='text-sm leading-none m-0'> | 회사규모: </span>
-                <span className='text-sm font-semibold leading-none m-0'> {companyData.scale}</span>
+            {visibleDescriptions.length > 0 && (
+              <p className={cn('flex flex-col', isPrintMode ? 'mb-2 gap-0.5' : 'mb-3 gap-1')}>
+                {visibleDescriptions.map((text, index) => (
+                  <span
+                    key={`description_${index}`}
+                    className={cn(
+                      'm-0 leading-relaxed',
+                      isPrintMode ? 'text-xs text-[#444]' : 'text-sm',
+                    )}
+                  >
+                    {text}
+                  </span>
+                ))}
               </p>
             )}
           </div>
+        )}
 
-          <p className='mb-3 flex flex-col gap-1'>
-            {companyData.description.map((text, index) => (
-              <span key={`description_${index}`} className='m-0 text-sm leading-relaxed'>
-                {text}
-              </span>
-            ))}
-          </p>
-        </div>
+        {!isPrintMode && !isToyCompany && (
+          <ResumeSectionHeading label='WORK EXPERIENCE' className='my-3' />
+        )}
 
-        <div className='flex items-center gap-3 my-3'>
-          <span
-            className={cn(
-              'text-[10px] font-black tracking-widest uppercase shrink-0',
-              isDark ? 'text-white/35' : 'text-black/35',
-              mode === 'print' && 'text-[#666]!',
-            )}
-          >
-            WORK EXPERIENCE
-          </span>
-          <div
-            className={cn(
-              'flex-1 h-px',
-              isDark ? 'bg-white/6' : 'bg-black/6',
-              mode === 'print' && 'bg-[#ddd]!',
-            )}
-          />
-        </div>
-
-        <div className='my-3'>
+        <div className={cn(isPrintMode ? 'mt-0' : 'my-3')}>
           {subInfo
             ?.filter(project => project.companyId === companyData.id)
             .map((project: IProjectData, index: number) => (

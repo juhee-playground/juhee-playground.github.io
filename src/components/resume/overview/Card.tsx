@@ -1,6 +1,7 @@
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { useTheme } from '@mui/material/styles';
 
+import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
 import usePrintMode from '@/hooks/usePrintMode';
 import { useResumeOverviewEdit } from '@/hooks/useResumeOverviewEdit';
 import { TOverviewItem } from '@/lib/resumeOverviewDraft';
@@ -67,7 +68,11 @@ const PointStackCard = () => {
 
   const isPrint = mode === 'print';
   const display = isEditing ? draft : overview;
-  const textClass = cn('text-sm leading-relaxed m-0', isDark ? 'text-white/80' : 'text-[#181717]');
+  const textClass = cn(
+    'm-0 leading-relaxed',
+    isPrint ? 'text-xs' : 'text-sm',
+    isDark ? 'text-white/80' : 'text-[#181717]',
+  );
   const strongClass = cn('font-extrabold', isDark ? 'text-white' : 'text-[#181717]');
   const inputClass = cn(
     'w-full rounded-md border px-2.5 py-2 text-sm leading-relaxed outline-none',
@@ -80,64 +85,52 @@ const PointStackCard = () => {
     isDark ? 'border-white/20 text-white/60' : 'border-black/15 text-black/55',
   );
 
-  return (
-    <div className='print-keep p-3 print:px-0 print:pt-1 print:pb-2'>
-      <div className='mb-4 flex items-center gap-3'>
-        <span
+  const editTrailing = !isPrint ? (
+    <div className='flex shrink-0 items-center gap-2'>
+      {isEditing ? (
+        <>
+          <button type='button' onClick={resetDraftToDefault} className={ghostButtonClass}>
+            기본값
+          </button>
+          <button type='button' onClick={cancelEdit} className={ghostButtonClass}>
+            Cancel
+          </button>
+          <button
+            type='button'
+            onClick={commitEdit}
+            className='rounded-md px-2.5 py-1 text-xs font-medium text-[#111]'
+            style={{ backgroundColor: pointColor.hex }}
+          >
+            Done
+          </button>
+        </>
+      ) : (
+        <button
+          type='button'
+          onClick={startEdit}
+          aria-label='Edit overview'
+          title='Edit overview'
           className={cn(
-            'inline-flex shrink-0 items-center text-xs font-black tracking-widest uppercase',
-            'pixel-font',
-            'text-[#8a8a8a]',
+            'inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent',
+            isDark
+              ? 'text-white/55 hover:border-white/30 hover:text-white/85'
+              : 'text-black/45 hover:border-black/20 hover:text-black/75',
           )}
         >
-          <i className='pixel-icon pixel-icon-overview' aria-hidden='true' />
-          OVERVIEW
-        </span>
-        <div
-          className={cn(
-            'h-px flex-1',
-            isDark ? 'bg-white/10' : 'bg-black/8',
-            isPrint && 'bg-[#ccc]!',
-          )}
-        />
-        {!isPrint && (
-          <div className='flex shrink-0 items-center gap-2'>
-            {isEditing ? (
-              <>
-                <button type='button' onClick={resetDraftToDefault} className={ghostButtonClass}>
-                  기본값
-                </button>
-                <button type='button' onClick={cancelEdit} className={ghostButtonClass}>
-                  Cancel
-                </button>
-                <button
-                  type='button'
-                  onClick={commitEdit}
-                  className='rounded-md px-2.5 py-1 text-xs font-medium text-[#111]'
-                  style={{ backgroundColor: pointColor.hex }}
-                >
-                  Done
-                </button>
-              </>
-            ) : (
-              <button
-                type='button'
-                onClick={startEdit}
-                aria-label='Edit overview'
-                title='Edit overview'
-                className={cn(
-                  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent',
-                  isDark
-                    ? 'text-white/55 hover:border-white/30 hover:text-white/85'
-                    : 'text-black/45 hover:border-black/20 hover:text-black/75',
-                )}
-              >
-                <EditOutlinedIcon sx={{ fontSize: 16 }} />
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+          <EditOutlinedIcon sx={{ fontSize: 16 }} />
+        </button>
+      )}
+    </div>
+  ) : null;
+
+  return (
+    <div className={cn('print-keep', isPrint ? 'mb-1 mt-2 px-0 pb-1 pt-1' : 'p-3')}>
+      <ResumeSectionHeading
+        label='OVERVIEW'
+        iconClass='pixel-icon-overview'
+        trailing={editTrailing}
+        className={isPrint ? 'mb-1.5' : undefined}
+      />
 
       {isEditing && !isPrint ? (
         <div className='mb-3 flex flex-col gap-3 px-1'>
@@ -189,14 +182,20 @@ const PointStackCard = () => {
         </div>
       ) : (
         <>
-          <div className='mb-3 flex flex-col gap-2 px-1'>
-            <p className={cn('m-0 text-base font-bold', isDark ? 'text-white' : 'text-[#181717]')}>
+          <div className={cn('flex flex-col px-1', isPrint ? 'mb-2 gap-1' : 'mb-3 gap-2')}>
+            <p
+              className={cn(
+                'm-0 font-bold',
+                isPrint ? 'text-sm' : 'text-base',
+                isDark ? 'text-white' : 'text-[#181717]',
+              )}
+            >
               {display.title}
             </p>
             <p className={cn(textClass, 'whitespace-pre-line')}>{display.summary}</p>
           </div>
 
-          <ul className='flex flex-col gap-1 p-1'>
+          <ul className={cn('m-0 flex list-disc flex-col p-0 pl-4', isPrint ? 'gap-0.5' : 'gap-1')}>
             {display.items.map(item => (
               <OverviewItemView
                 key={item.content}

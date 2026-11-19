@@ -7,8 +7,15 @@ import FilterOption from '@/components/resume/filter/FilterOption';
 import { ProjectSelectionEditor } from '@/components/resume/filter/ProjectSelectionEditor';
 import PointStackCard from '@/components/resume/overview/Card';
 import LeftSection from '@/components/resume/panel/LeftInfoPanel';
+import ProfileInfoBox from '@/components/resume/panel/ProfileInfoBox';
 import SideProjectSection from '@/components/resume/SideProjectSection';
+import ProfileInfo from '@/data/DB_profileInfo.json';
 import { cn } from '@/utils/classNames';
+
+const PRINT_FOOTER_TITLES = ['EDUCATION', 'CERTIFICATION'] as const;
+const printFooterInfos = ProfileInfo.filter(item =>
+  PRINT_FOOTER_TITLES.some(title => title === item.title),
+);
 
 const SORT_OPTIONS = [
   { value: 'N', label: '최신순' },
@@ -86,7 +93,10 @@ const ResumeView = ({
       <LeftSection />
       <div
         className={cn(
-          'flex-1 flex flex-col py-3 px-4 min-w-0 min-h-screen print:min-h-0 print:flex-none print:py-0',
+          'flex min-w-0 flex-1 flex-col',
+          mode === 'print'
+            ? 'min-h-0 flex-none px-0 py-0'
+            : 'min-h-screen px-4 py-3',
           isDark ? 'bg-[#181717] text-white' : 'bg-white text-[#181717]',
         )}
       >
@@ -244,6 +254,14 @@ const ResumeView = ({
           filters={skillOptions}
           pointColor={pointColorHex}
         />
+
+        {mode === 'print' && (
+          <section className='print-keep mt-4 grid grid-cols-1 gap-4 px-2 pt-3 sm:grid-cols-2'>
+            {printFooterInfos.map(info => (
+              <ProfileInfoBox key={info.title} info={info} compact />
+            ))}
+          </section>
+        )}
       </div>
     </>
   );
