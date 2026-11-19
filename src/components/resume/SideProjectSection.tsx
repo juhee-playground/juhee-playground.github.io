@@ -1,6 +1,6 @@
-import { useTheme } from '@mui/material/styles';
-
 import CardListItem from '@/components/resume/card/CardListItem';
+import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
+import usePrintMode from '@/hooks/usePrintMode';
 import { cn } from '@/utils/classNames';
 
 interface ISideProjectSectionProps {
@@ -10,32 +10,31 @@ interface ISideProjectSectionProps {
   pointColor: string;
 }
 
+const getPeriodStart = (period: string): string => period.split('~')[0] ?? '';
+
+const sortProjectsByNewest = (projects: readonly IProjectData[]): IProjectData[] =>
+  [...projects].sort((a, b) => getPeriodStart(b.period).localeCompare(getPeriodStart(a.period)));
+
+const sortCompaniesByNewest = (companies: readonly ICompanyData[]): ICompanyData[] =>
+  [...companies].sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+
 const SideProjectSection = ({ data, projects, filters }: ISideProjectSectionProps) => {
-  const isDark = useTheme().palette.mode === 'dark';
+  const { isPrintMode } = usePrintMode();
+  const companies = sortCompaniesByNewest(data);
+  const projectsByNewest = sortProjectsByNewest(projects);
 
   return (
-    <section className='p-1 px-2'>
-      <div className='print-keep-with-next mb-4 flex items-center gap-3'>
-        <span
-          className={cn(
-            'text-xs font-black tracking-widest uppercase shrink-0 inline-flex items-center',
-            'pixel-font',
-            'text-[#8a8a8a]',
-          )}
-        >
-          <i className='pixel-icon pixel-icon-sideproject' aria-hidden='true' />
-          SIDE PROJECT
-        </span>
-        <div className={cn('flex-1 h-px', isDark ? 'bg-white/10' : 'bg-black/8')} />
-      </div>
+    <section className={cn(isPrintMode ? 'px-1 py-1' : 'p-1 px-2')}>
+      <ResumeSectionHeading label='SIDE PROJECT' iconClass='pixel-icon-sideproject' keepWithNext />
 
-      {data.map((company, index) => (
+      {companies.map((company, index) => (
         <CardListItem
           key={company.id}
           info={company}
           filters={filters}
-          subInfo={projects}
+          subInfo={projectsByNewest}
           isLastCompany={!filters[index + 1]}
+          hideCompanyHeader
         />
       ))}
     </section>

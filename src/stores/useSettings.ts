@@ -13,6 +13,7 @@ interface ISettingsStore {
   pointColor: IColor;
   showSideProjects: boolean;
   isContactVisible: boolean;
+  showPrintPhoto: boolean;
 
   toggleThemeMode: () => void;
   setThemeMode: (mode: PaletteMode) => void;
@@ -22,6 +23,8 @@ interface ISettingsStore {
   setPointColor: (color: IColor) => void;
   toggleSideProjects: () => void;
   toggleContactVisible: () => void;
+  togglePrintPhoto: () => void;
+  setPrintPhoto: (enabled: boolean) => void;
 }
 
 const defaultColor: IColor = {
@@ -37,6 +40,7 @@ export const useSettings = create<ISettingsStore>(set => ({
   pointColor: defaultColor,
   showSideProjects: false,
   isContactVisible: false,
+  showPrintPhoto: false,
 
   toggleThemeMode: () =>
     set(state => ({
@@ -51,4 +55,6 @@ export const useSettings = create<ISettingsStore>(set => ({
   setPointColor: color => set({ pointColor: color }),
   toggleSideProjects: () => set(state => ({ showSideProjects: !state.showSideProjects })),
   toggleContactVisible: () => set(state => ({ isContactVisible: !state.isContactVisible })),
+  togglePrintPhoto: () => set(state => ({ showPrintPhoto: !state.showPrintPhoto })),
+  setPrintPhoto: enabled => set({ showPrintPhoto: enabled }),
 }));

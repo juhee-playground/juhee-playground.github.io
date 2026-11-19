@@ -284,6 +284,7 @@ declare global {
     subInfo: IProjectData[];
     filters: TFilterSelected;
     isLastCompany: boolean;
+    hideCompanyHeader?: boolean;
   }
 
   interface ISubListProps {

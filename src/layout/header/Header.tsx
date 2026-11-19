@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
+import BadgeIcon from '@mui/icons-material/Badge';
 import ClearIcon from '@mui/icons-material/Clear';
 import PaletteIcon from '@mui/icons-material/Palette';
 import PrintIcon from '@mui/icons-material/Print';
@@ -75,7 +76,15 @@ export default function DenseAppBar() {
     right: false,
   });
 
-  const { pointColor, isPrintMode, togglePrintMode, shellStyle, setShellStyle } = useSettings();
+  const {
+    pointColor,
+    isPrintMode,
+    togglePrintMode,
+    showPrintPhoto,
+    togglePrintPhoto,
+    shellStyle,
+    setShellStyle,
+  } = useSettings();
   const { mode } = usePrintMode();
   const { pathname } = useLocation();
 
@@ -109,6 +118,16 @@ export default function DenseAppBar() {
         )}
       >
         <div className='menu__groups flex h-11 items-center justify-end gap-1 border-b border-black/8 px-3'>
+          <IconButton
+            aria-label={showPrintPhoto ? 'hidePrintPhoto' : 'showPrintPhoto'}
+            aria-pressed={showPrintPhoto}
+            onClick={togglePrintPhoto}
+            size='small'
+            title={showPrintPhoto ? '증명사진 숨기기' : '증명사진 표시'}
+            sx={{ color: showPrintPhoto ? pointColor.hex : undefined }}
+          >
+            <BadgeIcon fontSize='small' />
+          </IconButton>
           <IconButton aria-label='print' onClick={() => window.print()} size='small'>
             <PrintIcon fontSize='small' />
           </IconButton>
