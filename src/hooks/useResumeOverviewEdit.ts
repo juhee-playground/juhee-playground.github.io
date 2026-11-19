@@ -20,6 +20,7 @@ interface IUseResumeOverviewEditReturn {
   readonly updateDraftTitle: (title: string) => void;
   readonly updateDraftSummary: (summary: string) => void;
   readonly updateDraftItemContent: (index: number, content: string) => void;
+  readonly updateDraftItemBold: (index: number, bold: string) => void;
 }
 
 export const useResumeOverviewEdit = (): IUseResumeOverviewEditReturn => {
@@ -77,6 +78,15 @@ export const useResumeOverviewEdit = (): IUseResumeOverviewEditReturn => {
     }));
   };
 
+  const updateDraftItemBold = (index: number, bold: string) => {
+    setDraft(current => ({
+      ...current,
+      items: current.items.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, bold } : item,
+      ),
+    }));
+  };
+
   return {
     overview,
     draft,
@@ -88,5 +98,6 @@ export const useResumeOverviewEdit = (): IUseResumeOverviewEditReturn => {
     updateDraftTitle,
     updateDraftSummary,
     updateDraftItemContent,
+    updateDraftItemBold,
   };
 };

@@ -7,6 +7,16 @@ import { TOverviewItem } from '@/lib/resumeOverviewDraft';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
 
+const readBoldParts = (content: string, bold: string) => {
+  const index = bold ? content.indexOf(bold) : -1;
+  if (index < 0) return null;
+
+  return {
+    prefix: content.slice(0, index),
+    suffix: content.slice(index + bold.length),
+  };
+};
+
 const OverviewItemView = ({
   item,
   textClass,
@@ -16,15 +26,15 @@ const OverviewItemView = ({
   readonly textClass: string;
   readonly strongClass: string;
 }) => {
-  const [prefix, suffix] = item.bold ? item.content.split(item.bold) : [item.content, ''];
+  const parts = readBoldParts(item.content, item.bold);
 
-  if (!item.bold) {
+  if (!parts) {
     return <li className={textClass}>{item.content}</li>;
   }
 
   return (
     <li className={textClass}>
-      {prefix}
+      {parts.prefix}
       {item.link ? (
         <a href={item.link} target='_blank' rel='noreferrer' className={strongClass}>
           {item.bold}
@@ -32,7 +42,7 @@ const OverviewItemView = ({
       ) : (
         <b className={strongClass}>{item.bold}</b>
       )}
-      {suffix}
+      {parts.suffix}
     </li>
   );
 };
@@ -52,6 +62,7 @@ const PointStackCard = () => {
     updateDraftTitle,
     updateDraftSummary,
     updateDraftItemContent,
+    updateDraftItemBold,
   } = useResumeOverviewEdit();
 
   const isPrint = mode === 'print';
@@ -143,17 +154,37 @@ const PointStackCard = () => {
             className={cn(inputClass, 'min-h-[96px] resize-y')}
             aria-label='Overview summary'
           />
-          <ul className='flex flex-col gap-2 p-0'>
-            {draft.items.map((item, index) => (
-              <li key={`overview_item_${index}`} className='list-none'>
-                <textarea
-                  value={item.content}
-                  onChange={event => updateDraftItemContent(index, event.target.value)}
-                  className={cn(inputClass, 'min-h-[64px] resize-y')}
-                  aria-label={`Overview item ${index + 1}`}
-                />
-              </li>
-            ))}
+          <ul className='flex flex-col gap-3 p-0'>
+            {draft.items.map((item, index) => {
+              const boldMatches = !item.bold || item.content.includes(item.bold);
+
+              return (
+                <li key={`overview_item_${index}`} className='flex list-none flex-col gap-1.5'>
+                  <textarea
+                    value={item.content}
+                    onChange={event => updateDraftItemContent(index, event.target.value)}
+                    className={cn(inputClass, 'min-h-[64px] resize-y')}
+                    aria-label={`Overview item ${index + 1}`}
+                  />
+                  <label className='flex flex-col gap-1'>
+                    <span className={cn('text-[11px]', isDark ? 'text-white/45' : 'text-black/45')}>굵게</span>
+                    <input
+                      type='text'
+                      value={item.bold}
+                      onChange={event => updateDraftItemBold(index, event.target.value)}
+                      placeholder='굵게 표시할 문구'
+                      aria-label={`Overview item ${index + 1} bold`}
+                      className={cn(inputClass, 'font-extrabold')}
+                    />
+                  </label>
+                  {!boldMatches && (
+                    <p className={cn('m-0 text-[11px]', isDark ? 'text-white/45' : 'text-black/45')}>
+                      본문에 있는 문구만 굵게 적용됩니다
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : (
