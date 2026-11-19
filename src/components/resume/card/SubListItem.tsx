@@ -33,6 +33,9 @@ const KEYWORD_BORDER_ALPHA = {
 
 const PARTICIPATION_RATE_MAX = 100;
 const PARTICIPATION_RATE_MIN = 0;
+const ABSOLUTE_URL = /^https?:\/\//i;
+
+const toExternalHref = (url: string): string => (ABSOLUTE_URL.test(url) ? url : `https://${url}`);
 
 const readKeywordTone = (colorName: string, isDark: boolean, isPrintMode: boolean) => {
   if (colorName === 'purple') {
@@ -152,6 +155,7 @@ const SubListItem = ({ info }: ISubListProps) => {
   const { pointColor } = useSettings();
   const isDark = useTheme().palette.mode === 'dark';
   const periodLabel = projectData.period.replace('~', ' ~ ');
+  const projectUrl = projectData.url.trim();
   const showFolded = isDetailOpen;
   const participationRate = typeof projectData.participationRate === 'number'
     ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, projectData.participationRate))
@@ -212,6 +216,20 @@ const SubListItem = ({ info }: ISubListProps) => {
         )}
       </p>
       </div>
+
+      {projectUrl && (
+        <a
+          href={toExternalHref(projectUrl)}
+          target='_blank'
+          rel='noreferrer'
+          className={cn(
+            'ml-5 inline-block max-w-full break-all text-xs leading-snug underline underline-offset-2',
+            isPrintMode ? 'text-[#1a4fbf]' : isDark ? 'text-[#8eb7ff]' : 'text-[#1a4fbf]',
+          )}
+        >
+          {projectUrl}
+        </a>
+      )}
 
       {(projectData.keywords ?? []).length > 0 && (
         <ul className='flex flex-wrap gap-1.5 list-none my-2 p-0'>
