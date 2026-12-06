@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { useSettings } from '@/stores/useSettings';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { cn } from '@/utils/classNames';
-
-import { getGameBoyPalette } from './gameboyPalette';
 
 type TSection = 'overview' | 'featured' | 'experience' | 'stats' | 'contact';
 
@@ -20,8 +18,7 @@ const scrollToSection = (id: string) => {
 };
 
 const SiteSideNav = () => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { gb } = usePortfolioTheme();
   const [active, setActive] = useState<TSection>('overview');
   const [items, setItems] = useState(NAV_ITEMS);
 

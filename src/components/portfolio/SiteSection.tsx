@@ -2,9 +2,7 @@ import { ReactNode } from 'react';
 
 import { motion } from 'framer-motion';
 
-import { useSettings } from '@/stores/useSettings';
-
-import { getGameBoyPalette } from './gameboyPalette';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 
 interface ISiteSectionProps {
   children: ReactNode;
@@ -14,8 +12,7 @@ interface ISiteSectionProps {
 }
 
 const SiteSection = ({ children, id, title, onTitleClick }: ISiteSectionProps) => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { gb } = usePortfolioTheme();
 
   return (
     <section
