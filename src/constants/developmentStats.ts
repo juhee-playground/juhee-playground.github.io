@@ -12,11 +12,13 @@ const FRAMEWORK_LABELS = [
 ] as const;
 
 type TDevelopmentProject = {
+  readonly companyId: string;
   readonly domain: readonly { readonly name: string }[];
   readonly techStackOptions: readonly { readonly name: string }[];
 };
 
 type TDevelopmentCompany = {
+  readonly id: string;
   readonly type: string;
   readonly startDate: string;
   readonly endDate?: string | null;
@@ -27,9 +29,17 @@ export const getDevelopmentStats = (
   companies: readonly TDevelopmentCompany[],
   now = new Date(),
 ) => {
-  const projectDomains = new Set(projects.flatMap(project => project.domain.map(({ name }) => name)));
+  const professionalCompanyIds = new Set(
+    companies.filter(company => company.type === 'C').map(company => company.id),
+  );
+  const professionalProjects = projects.filter(project =>
+    professionalCompanyIds.has(project.companyId),
+  );
+  const projectDomains = new Set(
+    professionalProjects.flatMap(project => project.domain.map(({ name }) => name)),
+  );
   const projectTechnologies = new Set(
-    projects.flatMap(project => project.techStackOptions.map(({ name }) => name)),
+    professionalProjects.flatMap(project => project.techStackOptions.map(({ name }) => name)),
   );
   const domains = DOMAIN_LABELS.filter(({ source }) => projectDomains.has(source)).map(
     ({ label }) => label,
