@@ -17,11 +17,27 @@ type TDevelopmentProject = {
   readonly techStackOptions: readonly { readonly name: string }[];
 };
 
-type TDevelopmentCompany = {
+export type TDevelopmentCompany = {
   readonly id: string;
   readonly type: string;
   readonly startDate: string;
   readonly endDate?: string | null;
+};
+
+export const getFrontendExperienceYears = (
+  companies: readonly TDevelopmentCompany[],
+  now = new Date(),
+): number => {
+  const frontendEmployment = companies
+    .filter(
+      company =>
+        company.type === 'C' &&
+        company.startDate &&
+        company.startDate >= FRONTEND_CAREER_START_DATE,
+    )
+    .map(({ startDate, endDate }) => ({ startDate, endDate }));
+
+  return getCareerYears(frontendEmployment, now);
 };
 
 export const getDevelopmentStats = (
@@ -47,18 +63,9 @@ export const getDevelopmentStats = (
   const frameworks = FRAMEWORK_LABELS.filter(({ sources }) =>
     sources.some(source => projectTechnologies.has(source)),
   ).map(({ label }) => label);
-  const frontendEmployment = companies
-    .filter(
-      company =>
-        company.type === 'C' &&
-        company.startDate &&
-        company.startDate >= FRONTEND_CAREER_START_DATE,
-    )
-    .map(({ startDate, endDate }) => ({ startDate, endDate }));
-
   return [
     {
-      value: `${getCareerYears(frontendEmployment, now)}+`,
+      value: `${getFrontendExperienceYears(companies, now)}+`,
       label: 'Years',
       description: 'Frontend Experience',
     },
