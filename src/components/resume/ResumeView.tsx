@@ -9,6 +9,7 @@ import PointStackCard from '@/components/resume/overview/Card';
 import LeftSection from '@/components/resume/panel/LeftInfoPanel';
 import ProfileInfoBox from '@/components/resume/panel/ProfileInfoBox';
 import SideProjectSection from '@/components/resume/SideProjectSection';
+import TechSkillsSection from '@/components/resume/TechSkillsSection';
 import ProfileInfo from '@/data/DB_profileInfo.json';
 import { cn } from '@/utils/classNames';
 
@@ -254,6 +255,8 @@ const ResumeView = ({
           filters={skillOptions}
           pointColor={pointColorHex}
         />
+
+        <TechSkillsSection />
 
         {mode === 'print' && (
           <section className='print-keep mt-4 grid grid-cols-1 gap-4 px-2 pt-3 sm:grid-cols-2'>

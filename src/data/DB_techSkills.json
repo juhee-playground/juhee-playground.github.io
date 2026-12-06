@@ -1,0 +1,28 @@
+[
+  {
+    "category": "Core",
+    "items": [
+      "React, TypeScript, JavaScript",
+      "Zustand, TanStack Query",
+      "UI Architecture, State Management",
+      "Performance Optimization"
+    ]
+  },
+  {
+    "category": "Real-time & Data",
+    "items": ["SSE, WebSocket", "D3, Highcharts", "REST API"]
+  },
+  {
+    "category": "Testing & Tooling",
+    "items": ["Vitest, Jest, React Testing Library", "Storybook", "Vite, GitHub Actions"]
+  },
+  {
+    "category": "Others",
+    "items": [
+      "Vue.js, Next.js",
+      "Tailwind CSS, Styled-components, SCSS",
+      "AWS S3, CloudFront",
+      "Cursor, Codex"
+    ]
+  }
+]
