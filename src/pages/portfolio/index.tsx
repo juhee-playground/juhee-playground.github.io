@@ -10,17 +10,21 @@ import SiteHero from '@/components/portfolio/SiteHero';
 import SiteOverview from '@/components/portfolio/SiteOverview';
 import SiteSection from '@/components/portfolio/SiteSection';
 import SiteSideNav from '@/components/portfolio/SiteSideNav';
+import { getDevelopmentStats } from '@/constants/developmentStats';
+import COMPANY_DATA from '@/data/DB_company.json';
 import PROJECT_DATA from '@/data/DB_project.json';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import { useFeaturedProjectsQuery } from '@/hooks/queries/useProjectsQuery';
 import { useSettings } from '@/stores/useSettings';
 import { getFeaturedProjects } from '@/utils/getFeaturedProjects';
-import { parseProjectData } from '@/utils/parser';
+import { parseCompanyData, parseProjectData } from '@/utils/parser';
 
+const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(c => parseCompanyData(c));
 const DB_PROJECT = (PROJECT_DATA as IProjectProperties[]).map(p => parseProjectData(p));
 const DB_FEATURED_PROJECTS = getFeaturedProjects(DB_PROJECT);
 
 const PROJECT_CARD_STAGGER = 0.08;
+const STATS_CARD_STAGGER = 0.07;
 
 const PortfolioPage = () => {
   const { pointColor, shellStyle, toggleContactVisible } = useSettings();
@@ -30,6 +34,7 @@ const PortfolioPage = () => {
 
   const featuredProjects = featuredQuery.data ?? DB_FEATURED_PROJECTS;
   const allCompanies = companyQuery.data ?? [];
+  const stats = getDevelopmentStats(DB_PROJECT, allCompanies.length > 0 ? allCompanies : DB_COMPANY);
   const companyNameById = Object.fromEntries(
     allCompanies.map(company => [company.id, company.name]),
   );
@@ -51,7 +56,7 @@ const PortfolioPage = () => {
         </section>
 
         <SiteSection id='featured' title='Featured Projects'>
-          <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-3'>
+          <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-2'>
             {featuredProjects.map((project, index) => (
               <motion.div
                 key={project.id || project.slug || project.name}
@@ -83,6 +88,31 @@ const PortfolioPage = () => {
 
         <SiteSection id='experience' title='Experience'>
           <SiteExperiencePreview />
+        </SiteSection>
+
+        <SiteSection id='stats' title='Development Stats'>
+          <div className='grid grid-cols-3 gap-4 sm:gap-6'>
+            {stats.map(({ value, label, description }, index) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, scale: 0.92 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.4, delay: index * STATS_CARD_STAGGER }}
+                className='flex flex-col items-center gap-1.5 text-center'
+              >
+                <span className='pixel-font text-2xl' style={{ color: gb.accentText }}>
+                  {value}
+                </span>
+                <span className='text-avatar font-medium' style={{ color: gb.textDim }}>
+                  {label}
+                </span>
+                <span className='text-xs leading-relaxed' style={{ color: gb.textDim }}>
+                  {description}
+                </span>
+              </motion.div>
+            ))}
+          </div>
         </SiteSection>
 
         <SiteSection id='contact' title='Contact' onTitleClick={toggleContactVisible}>

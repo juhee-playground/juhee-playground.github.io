@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
 
-type TSection = 'overview' | 'featured' | 'experience' | 'contact';
+type TSection = 'overview' | 'featured' | 'experience' | 'stats' | 'contact';
 
 const NAV_ITEMS: { id: TSection; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'featured', label: 'Featured' },
   { id: 'experience', label: 'Experience' },
+  { id: 'stats', label: 'Stats' },
   { id: 'contact', label: 'Contact' },
 ];
 

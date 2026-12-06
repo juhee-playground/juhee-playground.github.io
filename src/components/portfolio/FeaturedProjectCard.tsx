@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { useSettings } from '@/stores/useSettings';
+import { cn } from '@/utils/classNames';
 
 import { getProjectCartTheme } from './domainCartTheme';
 import { getGameBoyPalette } from './gameboyPalette';
@@ -16,7 +17,7 @@ const formatPeriod = (period: string) => {
   return period.replace(/-/g, '.').replace(/\s*~\s*/g, ' ~ ');
 };
 
-/** Featured Projects용 사각형 카드. Experience 카트리지와 시각적으로 구분한다. */
+/** Featured Projects용 패널 카드. Experience 상세 패널과 같은 톤, 카트리지와 구분. */
 export const FeaturedProjectCard = ({
   project,
   index,
@@ -24,12 +25,16 @@ export const FeaturedProjectCard = ({
 }: IFeaturedProjectCardProps) => {
   const { pointColor, shellStyle } = useSettings();
   const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const isDarkShell = shellStyle === 'pocket';
   const domainNames = (project.domain ?? []).map(tag => tag.name);
   const theme = getProjectCartTheme(domainNames, companyName ?? '');
 
   const orderLabel = String(index + 1).padStart(2, '0');
   const summary = (project.summary || project.description || '').trim();
-  const tags = project.techStackOptions.slice(0, 4);
+  const tags = project.techStackOptions.slice(0, 5);
+  const titleClass = isDarkShell ? 'text-white' : '';
+  const mutedClass = isDarkShell ? 'text-slate-300' : '';
+  const bodyClass = isDarkShell ? 'text-slate-200' : '';
 
   return (
     <Link
@@ -38,75 +43,93 @@ export const FeaturedProjectCard = ({
       className='group flex h-full min-w-0 flex-col no-underline'
     >
       <article
-        className='flex h-full flex-col rounded-md border-2 p-4 transition-transform duration-200 group-hover:-translate-y-0.5'
+        className='flex h-full flex-col gap-3 rounded p-5 transition-transform duration-200 group-hover:-translate-y-0.5'
         style={{
-          background: `linear-gradient(165deg, ${theme.labelFrom} 0%, ${theme.labelTo} 100%)`,
-          borderColor: gb.border,
+          backgroundColor: gb.panel,
+          border: `2px solid ${gb.border}`,
           boxShadow: `3px 3px 0 ${gb.border}`,
         }}
       >
-        <div className='flex flex-col gap-1.5'>
-          <span
-            className='pixel-font text-[7px] tracking-wider'
-            style={{ color: theme.muted }}
-          >
-            PROJECT {orderLabel}
-          </span>
-
-          <div className='flex flex-wrap items-center gap-1.5'>
-            {theme.domainLabel && (
-              <span
-                className='rounded-sm px-1.5 py-0.5 text-body-2xs font-bold tracking-wide text-white'
-                style={{ backgroundColor: theme.accent }}
-              >
-                {theme.domainLabel}
-              </span>
-            )}
-            <span
-              className='text-avatar font-medium tabular-nums'
-              style={{ color: theme.muted }}
-            >
-              {formatPeriod(project.period)}
+        <div className='flex items-start justify-between gap-3'>
+          <div className='flex min-w-0 flex-col gap-1.5'>
+            <span className='pixel-font text-[8px] tracking-wider' style={{ color: gb.textDim }}>
+              PROJECT {orderLabel}
             </span>
+            <h3
+              className={cn('m-0 text-xl font-bold leading-tight', titleClass)}
+              style={isDarkShell ? undefined : { color: gb.text }}
+            >
+              {project.name}
+            </h3>
           </div>
+          <span
+            className={cn('shrink-0 text-sm font-medium tabular-nums', mutedClass)}
+            style={isDarkShell ? undefined : { color: gb.textDim }}
+          >
+            {formatPeriod(project.period)}
+          </span>
         </div>
 
-        <h3
-          className='m-0 mt-3 line-clamp-2 text-sm font-semibold tracking-tight md:text-base'
-          style={{ color: theme.ink }}
+        <p
+          className={cn('m-0 text-sm leading-6', bodyClass)}
+          style={isDarkShell ? undefined : { color: gb.textDim }}
         >
-          {project.name}
-        </h3>
+          {companyName && (
+            <span className='font-semibold' style={{ color: gb.text }}>
+              {companyName}
+            </span>
+          )}
+          {theme.domainLabel && (
+            <>
+              {companyName && <span> | </span>}
+              <span>{theme.domainLabel}</span>
+            </>
+          )}
+          {project.role && (
+            <>
+              <span> | </span>
+              <span className='font-semibold' style={{ color: gb.text }}>
+                {project.role}
+              </span>
+            </>
+          )}
+        </p>
 
         {summary && (
           <p
-            className='m-0 mt-2 line-clamp-3 flex-1 text-xs leading-relaxed'
-            style={{ color: theme.muted }}
+            className={cn('m-0 flex-1 text-sm leading-6', bodyClass)}
+            style={isDarkShell ? undefined : { color: gb.text }}
           >
             {summary}
           </p>
         )}
 
-        <div className='mt-4 flex flex-col gap-3'>
-          {tags.length > 0 && (
-            <div className='flex min-w-0 flex-wrap gap-1.5'>
+        {tags.length > 0 && (
+          <div className='flex flex-col gap-2'>
+            <span className='pixel-font text-[8px] tracking-wider uppercase' style={{ color: gb.textDim }}>
+              Tech Stack
+            </span>
+            <div className='flex flex-wrap gap-1.5'>
               {tags.map(stack => (
                 <span
                   key={`${project.id}_${stack.id}`}
-                  className='rounded-sm px-1.5 py-0.5 text-avatar font-semibold'
+                  className='rounded-sm px-2 py-0.5 text-avatar font-semibold'
                   style={{
-                    backgroundColor: theme.tagBg,
-                    color: theme.ink,
+                    backgroundColor: gb.bg,
+                    color: gb.text,
+                    border: `1px solid ${gb.border}`,
                   }}
                 >
                   {stack.name}
                 </span>
               ))}
             </div>
-          )}
+          </div>
+        )}
 
+        <div className='mt-auto flex justify-end pt-1'>
           <span
-            className='pixel-font text-[7px] tracking-wide transition-transform group-hover:translate-x-0.5'
+            className='pixel-font text-[8px] tracking-wide transition-transform group-hover:translate-x-0.5'
             style={{ color: gb.accentText }}
           >
             DETAILS →

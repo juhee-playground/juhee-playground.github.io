@@ -5,12 +5,13 @@ import { cn } from '@/utils/classNames';
 
 import { getGameBoyPalette } from './gameboyPalette';
 
-type TSection = 'overview' | 'featured' | 'experience' | 'contact';
+type TSection = 'overview' | 'featured' | 'experience' | 'stats' | 'contact';
 
 const NAV_ITEMS: { id: TSection; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'featured', label: 'Featured' },
   { id: 'experience', label: 'Experience' },
+  { id: 'stats', label: 'Stats' },
   { id: 'contact', label: 'Contact' },
 ];
 
