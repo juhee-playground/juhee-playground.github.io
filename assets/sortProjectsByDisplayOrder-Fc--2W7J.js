@@ -1,0 +1,1 @@
+const m=(n,t)=>[...n].sort((r,s)=>{var e,c,i,a;const o=t[r.companyId]==="T",p=t[s.companyId]==="T";if(o!==p)return o?1:-1;const d=((c=(e=r.period)==null?void 0:e.split("~")[0])==null?void 0:c.trim())||"0000-00-00";return(((a=(i=s.period)==null?void 0:i.split("~")[0])==null?void 0:a.trim())||"0000-00-00").localeCompare(d)});export{m as s};

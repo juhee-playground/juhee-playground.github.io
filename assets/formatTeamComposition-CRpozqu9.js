@@ -1,0 +1,1 @@
+const s=(n,i=!1)=>{if(typeof n=="number")return n>0?`${n} people`:"";const o=n.trim(),r=o.match(/^(\d+)\s*\/\s*(\d+)$/);if(!r)return/^\d+$/.test(o)?`${o} people`:o;const[t,e]=r.slice(1).map(Number);return i?[t>0?`FE ${t}`:"",e>0?`BE ${e}`:""].filter(Boolean).join(" · "):[t>0?`${t} Frontend`:"",e>0?`${e} Backend`:""].filter(Boolean).join(" · ")};export{s as f};
