@@ -20,7 +20,7 @@ const SiteSection = ({ children, id, title, onTitleClick }: ISiteSectionProps) =
   return (
     <section
       id={id}
-      className='py-20 flex flex-col gap-8 scroll-mt-14'
+      className='flex scroll-mt-14 flex-col gap-7 py-14 md:py-16'
     >
       {title && (
         <motion.div

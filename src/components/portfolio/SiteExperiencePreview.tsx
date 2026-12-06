@@ -69,8 +69,13 @@ const SiteExperiencePreview = () => {
     if (!hasSelected) setSelectedCompanyId(companies[0].id);
   }, [companies, selectedCompanyId]);
 
-  const projects = (projectQuery.data ?? []).filter(project => project.isVisible);
+  const projects = (projectQuery.data ?? []).filter(
+    project => project.isVisible && Boolean(project.slug),
+  );
   const selectedCompany = companies.find(company => company.id === selectedCompanyId) ?? companies[0];
+  const selectedProjects = selectedCompany
+    ? projects.filter(project => project.companyId === selectedCompany.id)
+    : [];
 
   const getCompanyProjectCount = (companyId: string) =>
     projects.filter(project => project.companyId === companyId).length;
@@ -155,6 +160,40 @@ const SiteExperiencePreview = () => {
                   {line}
                 </p>
               ))}
+            </div>
+          )}
+
+          {selectedProjects.length > 0 && (
+            <div className='mt-1 flex flex-col gap-2'>
+              <span
+                className='pixel-font text-[8px] tracking-wider uppercase'
+                style={{ color: gb.textDim }}
+              >
+                Related Projects
+              </span>
+              <ul className='m-0 flex list-none flex-col gap-1.5 p-0'>
+                {selectedProjects.map(project => (
+                  <li key={project.id}>
+                    <Link
+                      to={`/projects/${project.slug}`}
+                      className='group flex items-center justify-between gap-3 no-underline'
+                    >
+                      <span
+                        className={`text-sm font-medium ${detailBodyClass}`}
+                        style={isDarkShell ? undefined : { color: gb.text }}
+                      >
+                        {project.name}
+                      </span>
+                      <span
+                        className='pixel-font shrink-0 text-[7px] tracking-wide transition-transform group-hover:translate-x-0.5'
+                        style={{ color: gb.accentText }}
+                      >
+                        DETAILS →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
