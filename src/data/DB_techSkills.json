@@ -1,28 +1,20 @@
 [
   {
-    "category": "Core",
-    "items": [
-      "React, TypeScript, JavaScript",
-      "Zustand, TanStack Query",
-      "UI Architecture, State Management",
-      "Performance Optimization"
-    ]
+    "category": "Frontend",
+    "primary": ["React", "TypeScript", "JavaScript"],
+    "secondary": ["Next.js", "Vue.js", "Tailwind CSS", "Styled-components", "SCSS"]
   },
   {
-    "category": "Real-time & Data",
-    "items": ["SSE, WebSocket", "D3, Highcharts", "REST API"]
+    "category": "State & Data",
+    "primary": ["Zustand", "TanStack Query"],
+    "secondary": ["REST API", "SSE", "WebSocket"]
   },
   {
-    "category": "Testing & Tooling",
-    "items": ["Vitest, Jest, React Testing Library", "Storybook", "Vite, GitHub Actions"]
-  },
-  {
-    "category": "Others",
-    "items": [
-      "Vue.js, Next.js",
-      "Tailwind CSS, Styled-components, SCSS",
-      "AWS S3, CloudFront",
-      "Cursor, Codex"
+    "category": "Testing & Infrastructure",
+    "primary": [],
+    "secondary": [
+      "Vitest, Jest, React Testing Library, Storybook",
+      "Vite, GitHub Actions, AWS S3, CloudFront"
     ]
   }
 ]

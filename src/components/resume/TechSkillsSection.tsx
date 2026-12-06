@@ -5,7 +5,8 @@ import { cn } from '@/utils/classNames';
 
 type TTechSkillGroup = {
   readonly category: string;
-  readonly items: readonly string[];
+  readonly primary: readonly string[];
+  readonly secondary: readonly string[];
 };
 
 const skillGroups = TECH_SKILLS as readonly TTechSkillGroup[];
@@ -55,17 +56,20 @@ const TechSkillsSection = () => {
                 isPrintMode ? 'space-y-0' : 'space-y-0.5',
               )}
             >
-              {group.items.map(item => (
-                <li
-                  key={`${group.category}_${item}`}
-                  className={cn(
-                    'leading-snug text-[#444]',
-                    isPrintMode ? 'text-[10px]' : 'text-xs',
-                  )}
-                >
-                  {item}
-                </li>
-              ))}
+              <li
+                className={cn(
+                  'leading-snug text-[#444]',
+                  isPrintMode ? 'text-[10px]' : 'text-xs',
+                )}
+              >
+                {group.primary.length > 0 && (
+                  <>
+                    <span className='font-bold'>{group.primary.join(', ')}</span>
+                    {group.secondary.length > 0 && ', '}
+                  </>
+                )}
+                {group.secondary.join(', ')}
+              </li>
             </ul>
           </div>
         ))}
