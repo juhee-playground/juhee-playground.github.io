@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { useTheme } from '@mui/material/styles';
@@ -6,6 +7,8 @@ import { ArchitectureSection } from '@/components/projects/ArchitectureSection';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { cn } from '@/utils/classNames';
+import formatTeamComposition from '@/utils/formatTeamComposition';
+import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
 
 const splitContentLines = (content: string): readonly string[] =>
   content
@@ -240,7 +243,16 @@ const ProjectDetailPage = () => {
   const companyQuery = useCompaniesQuery();
   const isDark = useTheme().palette.mode === 'dark';
 
-  const visibleProjects = (data ?? []).filter(item => item.isVisible && item.slug);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
+
+  const companies = companyQuery.data ?? [];
+  const companyTypeById = Object.fromEntries(companies.map(company => [company.id, company.type]));
+  const visibleProjects = sortProjectsByDisplayOrder(
+    (data ?? []).filter(item => item.isVisible && item.slug),
+    companyTypeById,
+  );
   const projectIndex = visibleProjects.findIndex(item => item.slug === slug);
   const project = projectIndex >= 0 ? visibleProjects[projectIndex] : data?.find(item => item.slug === slug);
   const previousProject = projectIndex > 0 ? visibleProjects[projectIndex - 1] : null;
@@ -249,7 +261,6 @@ const ProjectDetailPage = () => {
       ? visibleProjects[projectIndex + 1]
       : null;
 
-  const companies = companyQuery.data;
   const companyName = companies?.find(company => company.id === project?.companyId)?.name;
 
   const bgClass = cn(
@@ -290,10 +301,23 @@ const ProjectDetailPage = () => {
   const mainSkills = toSelectNames(project.mainSkills);
 
   const typeLabels = [...projectTypes, ...domains].filter(Boolean);
-  const hasParticipants = project.numberOfParticipants > 0;
+  const teamCompositionLabel = formatTeamComposition(project.numberOfParticipants);
+  const hasParticipants = Boolean(teamCompositionLabel);
   const hasParticipationRate = typeof project.participationRate === 'number';
-  const hasRoleMeta =
-    Boolean(project.role?.trim()) || hasParticipants || hasParticipationRate;
+  const roleLabel = project.role?.trim() ?? '';
+  const teamMetadata = [
+    ...(hasParticipants
+      ? [{ label: 'Team', value: teamCompositionLabel }]
+      : []),
+    ...(hasParticipationRate
+      ? [{ label: 'Contribution', value: `${project.participationRate}%` }]
+      : []),
+  ];
+  const roleMetadata = [
+    ...teamMetadata,
+    ...(roleLabel ? [{ label: 'Role', value: roleLabel }] : []),
+  ];
+  const hasRoleMeta = roleMetadata.length > 0;
   const hasContributions = contributionItems.length > 0;
   const hasProblemSolution = Boolean(problem || solution);
   const hasKeyImplementations = featureItems.length > 0;
@@ -301,13 +325,6 @@ const ProjectDetailPage = () => {
   const hasImpact = impactItems.length > 0;
 
   const mutedText = isDark ? 'text-white/55' : 'text-black/50';
-  const roleLabel = project.role?.trim() ?? '';
-  const participationLabel = [
-    hasParticipants ? `${project.numberOfParticipants}명` : null,
-    hasParticipationRate ? `${project.participationRate}%` : null,
-  ]
-    .filter(Boolean)
-    .join(' / ');
 
   return (
     <div className={bgClass}>
@@ -382,32 +399,31 @@ const ProjectDetailPage = () => {
           {hasRoleMeta && (
             <div
               className={cn(
-                'flex flex-col gap-1.5 border-t pt-4 text-sm leading-relaxed sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-1',
+                'border-t pt-4',
                 isDark ? 'border-white/10' : 'border-black/8',
-                mutedText,
               )}
             >
-              {roleLabel && (
-                <p className='m-0'>
-                  <span className={cn('font-medium', isDark ? 'text-white/70' : 'text-black/60')}>
-                    Role
-                  </span>
-                  <span className='mx-1.5 opacity-40' aria-hidden>
-                    ·
-                  </span>
-                  <span>{roleLabel}</span>
-                </p>
-              )}
-              {participationLabel && (
-                <p className='m-0'>
-                  <span className={cn('font-medium', isDark ? 'text-white/70' : 'text-black/60')}>
-                    Participation
-                  </span>
-                  <span className='mx-1.5 opacity-40' aria-hidden>
-                    ·
-                  </span>
-                  <span>{participationLabel}</span>
-                </p>
+              {roleMetadata.length > 0 && (
+                <dl className='m-0 grid grid-cols-1 gap-y-3 text-sm leading-relaxed md:grid-cols-[2fr_2fr_6fr] md:gap-x-8'>
+                  {roleMetadata.map(({ label, value }) => (
+                    <div
+                      key={label}
+                      className={cn(
+                        'flex min-w-0 flex-col items-start gap-1',
+                        label === 'Team' && 'md:col-start-1',
+                        label === 'Contribution' && 'md:col-start-2',
+                        label === 'Role' && 'md:col-start-3',
+                      )}
+                    >
+                      <dt className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
+                        {label}
+                      </dt>
+                      <dd className={cn('m-0 break-words', isDark ? 'text-white/80' : 'text-black/75')}>
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               )}
             </div>
           )}
@@ -508,6 +524,14 @@ const ProjectDetailPage = () => {
             )}
           </section>
         )}
+
+        <div className={cn('border-t pt-6', isDark ? 'border-white/10' : 'border-black/8')}>
+          <ProjectBrowseNav
+            previousProject={previousProject}
+            nextProject={nextProject}
+            isDark={isDark}
+          />
+        </div>
 
       </main>
     </div>

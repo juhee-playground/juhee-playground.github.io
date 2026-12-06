@@ -1,7 +1,5 @@
 import CONTENT_MAIN, { DEVELOPER_OVERVIEW } from '@/constants/description';
-import { useSettings } from '@/stores/useSettings';
-
-import { getGameBoyPalette } from './gameboyPalette';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 
 interface IContentItem {
   content: string;
@@ -10,8 +8,7 @@ interface IContentItem {
 }
 
 const SiteOverview = () => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { gb } = usePortfolioTheme();
 
   return (
     <div

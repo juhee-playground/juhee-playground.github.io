@@ -1,6 +1,6 @@
-import { useTheme } from '@mui/material/styles';
-
 import CardListItem from '@/components/resume/card/CardListItem';
+import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
+import usePrintMode from '@/hooks/usePrintMode';
 import { cn } from '@/utils/classNames';
 
 interface ICareerSectionProps {
@@ -11,24 +11,11 @@ interface ICareerSectionProps {
 }
 
 const CareerSection = ({ data, projects, filters }: ICareerSectionProps) => {
-  const isDark = useTheme().palette.mode === 'dark';
+  const { isPrintMode } = usePrintMode();
 
-  
   return (
-    <section className='p-2'>
-      <div className='print-keep-with-next mb-4 flex items-center gap-3'>
-        <span
-          className={cn(
-            'text-xs font-black tracking-widest uppercase shrink-0 inline-flex items-center',
-            'pixel-font',
-            'text-[#8a8a8a]',
-          )}
-        >
-          <i className='pixel-icon pixel-icon-career' aria-hidden='true' />
-          CAREER
-        </span>
-        <div className={cn('flex-1 h-px', isDark ? 'bg-white/10' : 'bg-black/8')} />
-      </div>
+    <section className={cn(isPrintMode ? 'mt-3 px-1 pb-1 pt-2' : 'p-2')}>
+      <ResumeSectionHeading label='CAREER' iconClass='pixel-icon-career' keepWithNext />
 
       {data.map((company, index) => (
         <CardListItem

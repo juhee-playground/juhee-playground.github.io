@@ -1,8 +1,7 @@
 import { SecretText } from '@/components/common/SecretText';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
-
-import { getGameBoyPalette } from './gameboyPalette';
 
 type TContactKey = 'email' | 'github';
 
@@ -33,8 +32,8 @@ const CONTACT_CARDS: IContactCard[] = [
 ];
 
 const SiteContact = () => {
-  const { pointColor, shellStyle, isContactVisible } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { isContactVisible } = useSettings();
+  const { gb } = usePortfolioTheme();
 
   const visibleCards = CONTACT_CARDS.filter(c => !c.hidden);
 

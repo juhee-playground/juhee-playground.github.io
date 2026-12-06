@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
 
-import { useSettings } from '@/stores/useSettings';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 
-import { CART_SHELL } from './cartShell';
 import { CompanyCartDeco } from './CompanyCartridge';
 import { getProjectCartTheme } from './domainCartTheme';
-import { getGameBoyPalette } from './gameboyPalette';
 
 interface IProjectCartridgeProps {
   readonly project: IProjectData;
@@ -32,9 +30,7 @@ const formatPeriod = (period: string) => {
 };
 
 export const ProjectCartridge = ({ project, index, companyName }: IProjectCartridgeProps) => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
-  const cart = CART_SHELL[shellStyle] ?? CART_SHELL.dmg;
+  const { gb, cart } = usePortfolioTheme();
   const domainNames = (project.domain ?? []).map(tag => tag.name);
   const theme = getProjectCartTheme(domainNames, companyName ?? '');
 

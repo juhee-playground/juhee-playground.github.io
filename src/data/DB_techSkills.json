@@ -1,0 +1,20 @@
+[
+  {
+    "category": "Frontend",
+    "primary": ["React", "TypeScript", "JavaScript"],
+    "secondary": ["Next.js", "Vue.js", "Tailwind CSS", "Styled-components", "SCSS"]
+  },
+  {
+    "category": "State & Data",
+    "primary": ["Zustand", "TanStack Query"],
+    "secondary": ["REST API", "SSE", "WebSocket"]
+  },
+  {
+    "category": "Testing & Infrastructure",
+    "primary": [],
+    "secondary": [
+      "Vitest, Jest, React Testing Library, Storybook",
+      "Vite, GitHub Actions, AWS S3, CloudFront"
+    ]
+  }
+]

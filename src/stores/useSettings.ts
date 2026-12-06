@@ -13,6 +13,7 @@ interface ISettingsStore {
   pointColor: IColor;
   showSideProjects: boolean;
   isContactVisible: boolean;
+  showPrintPhoto: boolean;
 
   toggleThemeMode: () => void;
   setThemeMode: (mode: PaletteMode) => void;
@@ -22,6 +23,8 @@ interface ISettingsStore {
   setPointColor: (color: IColor) => void;
   toggleSideProjects: () => void;
   toggleContactVisible: () => void;
+  togglePrintPhoto: () => void;
+  setPrintPhoto: (enabled: boolean) => void;
 }
 
 const defaultColor: IColor = {
@@ -30,19 +33,30 @@ const defaultColor: IColor = {
   hsv: { h: 210, s: 77, v: 100, a: 1 },
 };
 
+const shellForTheme = (mode: PaletteMode, current: TShellStyle): TShellStyle => {
+  if (mode === 'dark') return 'pocket';
+  return current === 'dmg' ? 'dmg' : 'light';
+};
+
 export const useSettings = create<ISettingsStore>(set => ({
   themeMode: 'light',
-  shellStyle: 'pocket',
+  shellStyle: 'light',
   isPrintMode: false,
   pointColor: defaultColor,
   showSideProjects: false,
   isContactVisible: false,
+  showPrintPhoto: false,
 
   toggleThemeMode: () =>
+    set(state => {
+      const themeMode = state.themeMode === 'light' ? 'dark' : 'light';
+      return { themeMode, shellStyle: shellForTheme(themeMode, state.shellStyle) };
+    }),
+  setThemeMode: mode =>
     set(state => ({
-      themeMode: state.themeMode === 'light' ? 'dark' : 'light',
+      themeMode: mode,
+      shellStyle: shellForTheme(mode, state.shellStyle),
     })),
-  setThemeMode: mode => set({ themeMode: mode }),
   // 셸 스타일 변경 시 themeMode도 동기화 (pocket=dark, dmg/light=light)
   setShellStyle: style =>
     set({ shellStyle: style, themeMode: style === 'pocket' ? 'dark' : 'light' }),
@@ -51,4 +65,6 @@ export const useSettings = create<ISettingsStore>(set => ({
   setPointColor: color => set({ pointColor: color }),
   toggleSideProjects: () => set(state => ({ showSideProjects: !state.showSideProjects })),
   toggleContactVisible: () => set(state => ({ isContactVisible: !state.isContactVisible })),
+  togglePrintPhoto: () => set(state => ({ showPrintPhoto: !state.showPrintPhoto })),
+  setPrintPhoto: enabled => set({ showPrintPhoto: enabled }),
 }));

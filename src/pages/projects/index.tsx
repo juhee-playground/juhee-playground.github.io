@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import FilterListIcon from '@mui/icons-material/FilterList';
@@ -15,6 +15,7 @@ import {
 } from '@/pages/search/buildTagCounts';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
+import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
 
 const container = {
   hidden: {},
@@ -143,6 +144,10 @@ const FilterChipRow = ({
 };
 
 const ProjectsPage = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const { pointColor } = useSettings();
   const isDark = useTheme().palette.mode === 'dark';
   const pt = pointColor.hex;
@@ -168,6 +173,14 @@ const ProjectsPage = () => {
       }, {}),
     [companies],
   );
+  const companyTypeById = useMemo(
+    () =>
+      companies.reduce<Record<string, string>>((acc, company) => {
+        if (company.id) acc[company.id] = company.type;
+        return acc;
+      }, {}),
+    [companies],
+  );
 
   const keywordCounts = useMemo(() => buildKeywordCounts(allProjects), [allProjects]);
   const domainCounts = useMemo(() => buildDomainCounts(allProjects), [allProjects]);
@@ -177,11 +190,17 @@ const ProjectsPage = () => {
   );
   const mainSkillCounts = useMemo(() => buildMainSkillCounts(allProjects), [allProjects]);
   const visibilityCounts = useMemo(() => buildVisibilityLabelCounts(allProjects), [allProjects]);
+  const hiddenProjectCount = visibilityCounts.find(({ name }) => name === VISIBILITY_HIDDEN)?.count ?? 0;
+  const showingAllVisibility =
+    selectedVisibilities.length === 2 &&
+    selectedVisibilities.includes(VISIBILITY_VISIBLE) &&
+    selectedVisibilities.includes(VISIBILITY_HIDDEN);
+  const canToggleHiddenProjects = isDefaultVisibilityFilter(selectedVisibilities) || showingAllVisibility;
 
   const projects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    return allProjects.filter(project => {
+    const filteredProjects = allProjects.filter(project => {
       const keywordNames = (project.keywords ?? []).map((tag: ISelectProperty) => tag.name);
       const domainNames = (project.domain ?? []).map((tag: ISelectProperty) => tag.name);
       const companyName = companyNameById[project.companyId] || project.companyId;
@@ -210,9 +229,11 @@ const ProjectsPage = () => {
         .toLowerCase();
       return haystack.includes(normalizedQuery);
     });
+    return sortProjectsByDisplayOrder(filteredProjects, companyTypeById);
   }, [
     allProjects,
     companyNameById,
+    companyTypeById,
     query,
     selectedCompanies,
     selectedDomains,
@@ -445,6 +466,32 @@ const ProjectsPage = () => {
             </motion.article>
           ))}
         </motion.div>
+
+        {hiddenProjectCount > 0 && canToggleHiddenProjects && (
+          <div className='mt-6 flex justify-center'>
+            <button
+              type='button'
+              onClick={() =>
+                setSelectedVisibilities(
+                  showingAllVisibility
+                    ? [...DEFAULT_VISIBILITIES]
+                    : [VISIBILITY_VISIBLE, VISIBILITY_HIDDEN],
+                )
+              }
+              className={cn(
+                'px-1 py-2 text-sm font-semibold underline underline-offset-4 transition-colors',
+                isDark
+                  ? 'text-white/40 hover:text-white/70'
+                  : 'text-black/40 hover:text-black/65',
+              )}
+            >
+              {showingAllVisibility
+                ? 'Hide hidden projects'
+                : `Show hidden projects (${hiddenProjectCount})`}
+            </button>
+          </div>
+        )}
+
         {!projectQuery.isLoading && projects.length === 0 && (
           <p className={cn('mt-6 text-sm', mutedText)}>
             {hasActiveFilters ? '조건에 맞는 프로젝트가 없습니다.' : '프로젝트 데이터가 없습니다.'}
