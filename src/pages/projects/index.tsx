@@ -15,6 +15,7 @@ import {
 } from '@/pages/search/buildTagCounts';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
+import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
 
 const container = {
   hidden: {},
@@ -195,45 +196,36 @@ const ProjectsPage = () => {
   const projects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    return allProjects
-      .filter(project => {
-        const keywordNames = (project.keywords ?? []).map((tag: ISelectProperty) => tag.name);
-        const domainNames = (project.domain ?? []).map((tag: ISelectProperty) => tag.name);
-        const companyName = companyNameById[project.companyId] || project.companyId;
-        const mainSkillNames = getMainSkillNames(project);
-        const visibility = getVisibilityLabel(project);
+    const filteredProjects = allProjects.filter(project => {
+      const keywordNames = (project.keywords ?? []).map((tag: ISelectProperty) => tag.name);
+      const domainNames = (project.domain ?? []).map((tag: ISelectProperty) => tag.name);
+      const companyName = companyNameById[project.companyId] || project.companyId;
+      const mainSkillNames = getMainSkillNames(project);
+      const visibility = getVisibilityLabel(project);
 
-        const matchesKeyword = matchesAnySelected(keywordNames, selectedKeywords);
-        const matchesDomain = matchesAnySelected(domainNames, selectedDomains);
-        const matchesCompany = matchesAnySelected(companyName ? [companyName] : [], selectedCompanies);
-        const matchesSkill = matchesAnySelected(mainSkillNames, selectedSkills);
-        const matchesVisibility = matchesAnySelected([visibility], selectedVisibilities);
-        if (!matchesKeyword || !matchesDomain || !matchesCompany || !matchesSkill || !matchesVisibility) {
-          return false;
-        }
-        if (!normalizedQuery) return true;
+      const matchesKeyword = matchesAnySelected(keywordNames, selectedKeywords);
+      const matchesDomain = matchesAnySelected(domainNames, selectedDomains);
+      const matchesCompany = matchesAnySelected(companyName ? [companyName] : [], selectedCompanies);
+      const matchesSkill = matchesAnySelected(mainSkillNames, selectedSkills);
+      const matchesVisibility = matchesAnySelected([visibility], selectedVisibilities);
+      if (!matchesKeyword || !matchesDomain || !matchesCompany || !matchesSkill || !matchesVisibility) {
+        return false;
+      }
+      if (!normalizedQuery) return true;
 
-        const haystack = [
-          project.name,
-          project.summary,
-          companyName,
-          ...keywordNames,
-          ...domainNames,
-          ...mainSkillNames,
-        ]
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(normalizedQuery);
-      })
-      .sort((a, b) => {
-        const aIsSideProject = companyTypeById[a.companyId] === 'T';
-        const bIsSideProject = companyTypeById[b.companyId] === 'T';
-        if (aIsSideProject !== bIsSideProject) return aIsSideProject ? 1 : -1;
-
-        const startA = a.period?.split('~')[0]?.trim() || '0000-00-00';
-        const startB = b.period?.split('~')[0]?.trim() || '0000-00-00';
-        return startB.localeCompare(startA);
-      });
+      const haystack = [
+        project.name,
+        project.summary,
+        companyName,
+        ...keywordNames,
+        ...domainNames,
+        ...mainSkillNames,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+    return sortProjectsByDisplayOrder(filteredProjects, companyTypeById);
   }, [
     allProjects,
     companyNameById,
@@ -483,10 +475,10 @@ const ProjectsPage = () => {
                 )
               }
               className={cn(
-                'px-1 py-2 text-sm font-semibold underline underline-offset-4 transition-opacity hover:opacity-75',
+                'px-1 py-2 text-sm font-semibold underline underline-offset-4 transition-colors',
                 isDark
-                  ? 'text-white/70'
-                  : 'text-black/65',
+                  ? 'text-white/40 hover:text-white/70'
+                  : 'text-black/40 hover:text-black/65',
               )}
             >
               {showingAllVisibility

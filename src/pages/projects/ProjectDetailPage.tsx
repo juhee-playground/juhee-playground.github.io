@@ -7,6 +7,7 @@ import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { cn } from '@/utils/classNames';
 import formatTeamComposition from '@/utils/formatTeamComposition';
+import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
 
 const splitContentLines = (content: string): readonly string[] =>
   content
@@ -241,7 +242,12 @@ const ProjectDetailPage = () => {
   const companyQuery = useCompaniesQuery();
   const isDark = useTheme().palette.mode === 'dark';
 
-  const visibleProjects = (data ?? []).filter(item => item.isVisible && item.slug);
+  const companies = companyQuery.data ?? [];
+  const companyTypeById = Object.fromEntries(companies.map(company => [company.id, company.type]));
+  const visibleProjects = sortProjectsByDisplayOrder(
+    (data ?? []).filter(item => item.isVisible && item.slug),
+    companyTypeById,
+  );
   const projectIndex = visibleProjects.findIndex(item => item.slug === slug);
   const project = projectIndex >= 0 ? visibleProjects[projectIndex] : data?.find(item => item.slug === slug);
   const previousProject = projectIndex > 0 ? visibleProjects[projectIndex - 1] : null;
@@ -250,7 +256,6 @@ const ProjectDetailPage = () => {
       ? visibleProjects[projectIndex + 1]
       : null;
 
-  const companies = companyQuery.data;
   const companyName = companies?.find(company => company.id === project?.companyId)?.name;
 
   const bgClass = cn(
@@ -295,14 +300,17 @@ const ProjectDetailPage = () => {
   const hasParticipants = Boolean(teamCompositionLabel);
   const hasParticipationRate = typeof project.participationRate === 'number';
   const roleLabel = project.role?.trim() ?? '';
-  const roleMetadata = [
-    ...(roleLabel ? [{ label: 'Role', value: roleLabel }] : []),
+  const teamMetadata = [
     ...(hasParticipants
       ? [{ label: 'Team', value: teamCompositionLabel }]
       : []),
     ...(hasParticipationRate
-      ? [{ label: 'Contribution', value: `Approximately ${project.participationRate}%` }]
+      ? [{ label: 'Contribution', value: `${project.participationRate}%` }]
       : []),
+  ];
+  const roleMetadata = [
+    ...teamMetadata,
+    ...(roleLabel ? [{ label: 'Role', value: roleLabel }] : []),
   ];
   const hasRoleMeta = roleMetadata.length > 0;
   const hasContributions = contributionItems.length > 0;
@@ -390,18 +398,28 @@ const ProjectDetailPage = () => {
                 isDark ? 'border-white/10' : 'border-black/8',
               )}
             >
-              <dl className='m-0 grid grid-cols-1 gap-3 text-sm leading-relaxed sm:grid-cols-3 sm:gap-5'>
-                {roleMetadata.map(({ label, value }) => (
-                  <div key={label} className='min-w-0'>
-                    <dt className={cn('mb-1 text-xs font-semibold uppercase tracking-wider', mutedText)}>
-                      {label}
-                    </dt>
-                    <dd className={cn('m-0 break-words', isDark ? 'text-white/80' : 'text-black/75')}>
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              {roleMetadata.length > 0 && (
+                <dl className='m-0 grid grid-cols-1 gap-y-3 text-sm leading-relaxed md:grid-cols-[2fr_2fr_6fr] md:gap-x-8'>
+                  {roleMetadata.map(({ label, value }) => (
+                    <div
+                      key={label}
+                      className={cn(
+                        'flex min-w-0 flex-col items-start gap-1',
+                        label === 'Team' && 'md:col-start-1',
+                        label === 'Contribution' && 'md:col-start-2',
+                        label === 'Role' && 'md:col-start-3',
+                      )}
+                    >
+                      <dt className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
+                        {label}
+                      </dt>
+                      <dd className={cn('m-0 break-words', isDark ? 'text-white/80' : 'text-black/75')}>
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
           )}
         </header>
