@@ -7,6 +7,7 @@ import { NOTION_COLOR_SET } from '@/constants/notion';
 import usePrintMode from '@/hooks/usePrintMode';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
+import formatTeamComposition from '@/utils/formatTeamComposition';
 
 const KEYWORD_TEXT_ALPHA = {
   solid: 1,
@@ -160,6 +161,7 @@ const SubListItem = ({ info }: ISubListProps) => {
   const participationRate = typeof projectData.participationRate === 'number'
     ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, projectData.participationRate))
     : null;
+  const teamComposition = formatTeamComposition(projectData.numberOfParticipants, true);
 
   return (
     <section className={cn('print-keep pb-0.5', isPrintMode ? 'my-2' : 'my-3')} key={`project__${projectData.id}`}>
@@ -186,8 +188,7 @@ const SubListItem = ({ info }: ISubListProps) => {
             <span className='text-sm leading-none m-0'>|</span>
           </>
         )}
-        <span className='text-sm leading-none m-0'>참여인원 </span>
-        <span className='text-sm font-semibold leading-none m-0'>{projectData.numberOfParticipants}</span>
+        <span className='text-sm font-semibold leading-none m-0'>{teamComposition}</span>
         {participationRate !== null && (
           <>
             <span className='text-sm leading-none m-0'> | 참여비율 </span>

@@ -6,6 +6,7 @@ import { ArchitectureSection } from '@/components/projects/ArchitectureSection';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { cn } from '@/utils/classNames';
+import formatTeamComposition from '@/utils/formatTeamComposition';
 
 const splitContentLines = (content: string): readonly string[] =>
   content
@@ -290,10 +291,20 @@ const ProjectDetailPage = () => {
   const mainSkills = toSelectNames(project.mainSkills);
 
   const typeLabels = [...projectTypes, ...domains].filter(Boolean);
-  const hasParticipants = project.numberOfParticipants > 0;
+  const teamCompositionLabel = formatTeamComposition(project.numberOfParticipants);
+  const hasParticipants = Boolean(teamCompositionLabel);
   const hasParticipationRate = typeof project.participationRate === 'number';
-  const hasRoleMeta =
-    Boolean(project.role?.trim()) || hasParticipants || hasParticipationRate;
+  const roleLabel = project.role?.trim() ?? '';
+  const roleMetadata = [
+    ...(roleLabel ? [{ label: 'Role', value: roleLabel }] : []),
+    ...(hasParticipants
+      ? [{ label: 'Team', value: teamCompositionLabel }]
+      : []),
+    ...(hasParticipationRate
+      ? [{ label: 'Contribution', value: `Approximately ${project.participationRate}%` }]
+      : []),
+  ];
+  const hasRoleMeta = roleMetadata.length > 0;
   const hasContributions = contributionItems.length > 0;
   const hasProblemSolution = Boolean(problem || solution);
   const hasKeyImplementations = featureItems.length > 0;
@@ -301,13 +312,6 @@ const ProjectDetailPage = () => {
   const hasImpact = impactItems.length > 0;
 
   const mutedText = isDark ? 'text-white/55' : 'text-black/50';
-  const roleLabel = project.role?.trim() ?? '';
-  const participationLabel = [
-    hasParticipants ? `${project.numberOfParticipants}명` : null,
-    hasParticipationRate ? `${project.participationRate}%` : null,
-  ]
-    .filter(Boolean)
-    .join(' / ');
 
   return (
     <div className={bgClass}>
@@ -382,33 +386,22 @@ const ProjectDetailPage = () => {
           {hasRoleMeta && (
             <div
               className={cn(
-                'flex flex-col gap-1.5 border-t pt-4 text-sm leading-relaxed sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-1',
+                'border-t pt-4',
                 isDark ? 'border-white/10' : 'border-black/8',
-                mutedText,
               )}
             >
-              {roleLabel && (
-                <p className='m-0'>
-                  <span className={cn('font-medium', isDark ? 'text-white/70' : 'text-black/60')}>
-                    Role
-                  </span>
-                  <span className='mx-1.5 opacity-40' aria-hidden>
-                    ·
-                  </span>
-                  <span>{roleLabel}</span>
-                </p>
-              )}
-              {participationLabel && (
-                <p className='m-0'>
-                  <span className={cn('font-medium', isDark ? 'text-white/70' : 'text-black/60')}>
-                    Participation
-                  </span>
-                  <span className='mx-1.5 opacity-40' aria-hidden>
-                    ·
-                  </span>
-                  <span>{participationLabel}</span>
-                </p>
-              )}
+              <dl className='m-0 grid grid-cols-1 gap-3 text-sm leading-relaxed sm:grid-cols-3 sm:gap-5'>
+                {roleMetadata.map(({ label, value }) => (
+                  <div key={label} className='min-w-0'>
+                    <dt className={cn('mb-1 text-xs font-semibold uppercase tracking-wider', mutedText)}>
+                      {label}
+                    </dt>
+                    <dd className={cn('m-0 break-words', isDark ? 'text-white/80' : 'text-black/75')}>
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           )}
         </header>
