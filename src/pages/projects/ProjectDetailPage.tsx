@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { useTheme } from '@mui/material/styles';
@@ -241,6 +242,10 @@ const ProjectDetailPage = () => {
   const { data } = useProjectsQuery();
   const companyQuery = useCompaniesQuery();
   const isDark = useTheme().palette.mode === 'dark';
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
 
   const companies = companyQuery.data ?? [];
   const companyTypeById = Object.fromEntries(companies.map(company => [company.id, company.type]));
@@ -519,6 +524,14 @@ const ProjectDetailPage = () => {
             )}
           </section>
         )}
+
+        <div className={cn('border-t pt-6', isDark ? 'border-white/10' : 'border-black/8')}>
+          <ProjectBrowseNav
+            previousProject={previousProject}
+            nextProject={nextProject}
+            isDark={isDark}
+          />
+        </div>
 
       </main>
     </div>

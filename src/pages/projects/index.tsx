@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import FilterListIcon from '@mui/icons-material/FilterList';
@@ -144,6 +144,10 @@ const FilterChipRow = ({
 };
 
 const ProjectsPage = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const { pointColor } = useSettings();
   const isDark = useTheme().palette.mode === 'dark';
   const pt = pointColor.hex;
