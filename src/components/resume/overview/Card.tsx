@@ -186,13 +186,22 @@ const PointStackCard = () => {
             <p
               className={cn(
                 'm-0 font-bold',
-                isPrint ? 'text-sm' : 'text-base',
+                isPrint ? 'text-sm' : 'text-2xl',
                 isDark ? 'text-white' : 'text-[#181717]',
               )}
+              style={!isPrint ? { color: pointColor.hex } : undefined}
             >
               {display.title}
             </p>
-            <p className={cn(textClass, 'whitespace-pre-line')}>{display.summary}</p>
+            <p
+              className={cn(
+                textClass,
+                'whitespace-pre-line',
+                isPrint ? 'font-normal' : 'text-lg font-medium',
+              )}
+            >
+              {display.summary}
+            </p>
           </div>
 
           <ul className={cn('m-0 flex list-disc flex-col p-0 pl-4', isPrint ? 'gap-0.5' : 'gap-1')}>
