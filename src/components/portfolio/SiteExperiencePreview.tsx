@@ -6,12 +6,11 @@ import dayjs from 'dayjs';
 import COMPANY_DATA from '@/data/DB_company.json';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
-import { useSettings } from '@/stores/useSettings';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { parseCompanyData } from '@/utils/parser';
 
 import { CompanyCartridge } from './CompanyCartridge';
 import { getCompanyCartTheme } from './companyCartTheme';
-import { getGameBoyPalette } from './gameboyPalette';
 
 const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(c => parseCompanyData(c));
 
@@ -44,9 +43,7 @@ const getCartLogo = (company: { name: string; iconUrl?: string; iconEmoji?: stri
 };
 
 const SiteExperiencePreview = () => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
-  const isDarkShell = shellStyle === 'pocket';
+  const { gb, isDark: isDarkShell } = usePortfolioTheme();
   const detailTitleClass = isDarkShell ? 'text-white' : '';
   const detailDateClass = isDarkShell ? 'text-slate-300' : '';
   const detailBodyClass = isDarkShell ? 'text-slate-200' : '';
@@ -176,19 +173,13 @@ const SiteExperiencePreview = () => {
                   <li key={project.id}>
                     <Link
                       to={`/projects/${project.slug}`}
-                      className='group flex items-center justify-between gap-3 no-underline'
+                      className={`group -mx-2 flex items-center gap-3 rounded-sm px-2 py-1.5 no-underline transition-colors ${isDarkShell ? 'hover:bg-white/5' : 'hover:bg-black/5'}`}
                     >
                       <span
-                        className={`text-sm font-medium ${detailBodyClass}`}
+                        className={`text-sm font-medium underline-offset-4 group-hover:underline ${detailBodyClass}`}
                         style={isDarkShell ? undefined : { color: gb.text }}
                       >
                         {project.name}
-                      </span>
-                      <span
-                        className='pixel-font shrink-0 text-[7px] tracking-wide transition-transform group-hover:translate-x-0.5'
-                        style={{ color: gb.accentText }}
-                      >
-                        DETAILS →
                       </span>
                     </Link>
                   </li>
@@ -205,7 +196,7 @@ const SiteExperiencePreview = () => {
           className='pixel-font flex items-center gap-1 text-body-2xs transition-transform hover:translate-x-1'
           style={{ color: gb.accentText }}
         >
-          전체 이력서 보기 →
+          View Full Resume →
         </Link>
       </div>
     </div>

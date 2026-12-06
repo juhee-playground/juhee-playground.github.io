@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 import { FeaturedProjectCard } from '@/components/portfolio/FeaturedProjectCard';
-import { getGameBoyPalette } from '@/components/portfolio/gameboyPalette';
 import SiteContact from '@/components/portfolio/SiteContact';
 import SiteExperiencePreview from '@/components/portfolio/SiteExperiencePreview';
 import SiteHero from '@/components/portfolio/SiteHero';
@@ -15,6 +14,7 @@ import COMPANY_DATA from '@/data/DB_company.json';
 import PROJECT_DATA from '@/data/DB_project.json';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import { useFeaturedProjectsQuery } from '@/hooks/queries/useProjectsQuery';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { useSettings } from '@/stores/useSettings';
 import { getFeaturedProjects } from '@/utils/getFeaturedProjects';
 import { parseCompanyData, parseProjectData } from '@/utils/parser';
@@ -27,8 +27,8 @@ const PROJECT_CARD_STAGGER = 0.08;
 const STATS_CARD_STAGGER = 0.07;
 
 const PortfolioPage = () => {
-  const { pointColor, shellStyle, toggleContactVisible } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { toggleContactVisible } = useSettings();
+  const { gb } = usePortfolioTheme();
   const companyQuery = useCompaniesQuery();
   const featuredQuery = useFeaturedProjectsQuery();
 
@@ -56,7 +56,7 @@ const PortfolioPage = () => {
         </section>
 
         <SiteSection id='featured' title='Featured Projects'>
-          <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-2'>
+          <div className='grid grid-cols-1 items-stretch gap-4 md:auto-rows-fr md:grid-cols-2'>
             {featuredProjects.map((project, index) => (
               <motion.div
                 key={project.id || project.slug || project.name}

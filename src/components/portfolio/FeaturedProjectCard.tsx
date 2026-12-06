@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 
-import { useSettings } from '@/stores/useSettings';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { cn } from '@/utils/classNames';
 
 import { getProjectCartTheme } from './domainCartTheme';
-import { getGameBoyPalette } from './gameboyPalette';
 
 interface IFeaturedProjectCardProps {
   readonly project: IProjectData;
@@ -17,24 +16,22 @@ const formatPeriod = (period: string) => {
   return period.replace(/-/g, '.').replace(/\s*~\s*/g, ' ~ ');
 };
 
-/** Featured Projects용 패널 카드. Experience 상세 패널과 같은 톤, 카트리지와 구분. */
+/** Featured Projects용 패널 카드. Experience 카트리지와 시각적으로 구분한다. */
 export const FeaturedProjectCard = ({
   project,
   index,
   companyName,
 }: IFeaturedProjectCardProps) => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
-  const isDarkShell = shellStyle === 'pocket';
+  const { gb, isDark } = usePortfolioTheme();
   const domainNames = (project.domain ?? []).map(tag => tag.name);
   const theme = getProjectCartTheme(domainNames, companyName ?? '');
 
   const orderLabel = String(index + 1).padStart(2, '0');
   const summary = (project.summary || project.description || '').trim();
   const tags = project.techStackOptions.slice(0, 5);
-  const titleClass = isDarkShell ? 'text-white' : '';
-  const mutedClass = isDarkShell ? 'text-slate-300' : '';
-  const bodyClass = isDarkShell ? 'text-slate-200' : '';
+  const titleClass = isDark ? 'text-white' : '';
+  const mutedClass = isDark ? 'text-slate-300' : '';
+  const bodyClass = isDark ? 'text-slate-200' : '';
 
   return (
     <Link
@@ -57,14 +54,14 @@ export const FeaturedProjectCard = ({
             </span>
             <h3
               className={cn('m-0 text-xl font-bold leading-tight', titleClass)}
-              style={isDarkShell ? undefined : { color: gb.text }}
+              style={isDark ? undefined : { color: gb.text }}
             >
               {project.name}
             </h3>
           </div>
           <span
             className={cn('shrink-0 text-sm font-medium tabular-nums', mutedClass)}
-            style={isDarkShell ? undefined : { color: gb.textDim }}
+            style={isDark ? undefined : { color: gb.textDim }}
           >
             {formatPeriod(project.period)}
           </span>
@@ -72,7 +69,7 @@ export const FeaturedProjectCard = ({
 
         <p
           className={cn('m-0 text-sm leading-6', bodyClass)}
-          style={isDarkShell ? undefined : { color: gb.textDim }}
+          style={isDark ? undefined : { color: gb.textDim }}
         >
           {companyName && (
             <span className='font-semibold' style={{ color: gb.text }}>
@@ -85,20 +82,12 @@ export const FeaturedProjectCard = ({
               <span>{theme.domainLabel}</span>
             </>
           )}
-          {project.role && (
-            <>
-              <span> | </span>
-              <span className='font-semibold' style={{ color: gb.text }}>
-                {project.role}
-              </span>
-            </>
-          )}
         </p>
 
         {summary && (
           <p
             className={cn('m-0 flex-1 text-sm leading-6', bodyClass)}
-            style={isDarkShell ? undefined : { color: gb.text }}
+            style={isDark ? undefined : { color: gb.text }}
           >
             {summary}
           </p>
