@@ -67,6 +67,16 @@ export const parseProjectData = (info: IProjectProperties) => {
     const matched = values.find(value => typeof value === 'string' && value.length > 0);
     return typeof matched === 'string' ? matched : '';
   };
+  const participantProperty = info.numberOfParticipants;
+  const participantCount =
+    participantProperty && 'number' in participantProperty &&
+    typeof participantProperty.number === 'number'
+      ? participantProperty.number
+      : participantProperty && 'rich_text' in participantProperty
+        ? getRichTextValue(participantProperty)
+        : typeof raw.numberOfParticipants === 'number' || typeof raw.numberOfParticipants === 'string'
+          ? raw.numberOfParticipants
+          : 0;
 
   const notionMainSkills = Array.isArray(info.mainSkill?.multi_select) ? info.mainSkill.multi_select : [];
   const notionSkills = Array.isArray(info.skill?.multi_select) ? info.skill.multi_select : [];
@@ -140,12 +150,7 @@ export const parseProjectData = (info: IProjectProperties) => {
     challenge: Array.isArray(info.challenge?.rich_text) ? info.challenge.rich_text : [],
     tobe: Array.isArray(info.tobe?.rich_text) ? info.tobe.rich_text : [],
     experience: Array.isArray(info.experience?.rich_text) ? info.experience.rich_text : [],
-    numberOfParticipants:
-      typeof info.numberOfParticipants?.number === 'number'
-        ? info.numberOfParticipants.number
-        : typeof raw.numberOfParticipants === 'number'
-          ? raw.numberOfParticipants
-          : 0,
+    numberOfParticipants: participantCount,
     participationRate:
       typeof info.participationRate?.number === 'number'
         ? info.participationRate.number

@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
 import usePrintMode from '@/hooks/usePrintMode';
 import { cn } from '@/utils/classNames';
+import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
 
 import SubListItem from './SubListItem';
 
@@ -20,6 +21,10 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
   const visibleDescriptions = isPrintMode
     ? companyData.description.slice(0, isToyCompany ? 0 : 2)
     : companyData.description;
+  const companyProjects = sortProjectsByDisplayOrder(
+    subInfo?.filter(project => project.companyId === companyData.id) ?? [],
+    { [companyData.id]: companyData.type },
+  );
 
   return (
     <>
@@ -121,11 +126,9 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
         )}
 
         <div className={cn(isPrintMode ? 'mt-0' : 'my-3')}>
-          {subInfo
-            ?.filter(project => project.companyId === companyData.id)
-            .map((project: IProjectData, index: number) => (
-              <SubListItem key={`${index}_${project.id}`} filters={filters} info={project} />
-            ))}
+          {companyProjects.map((project: IProjectData, index: number) => (
+            <SubListItem key={`${index}_${project.id}`} filters={filters} info={project} />
+          ))}
         </div>
       </div>
     </>

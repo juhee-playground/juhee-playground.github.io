@@ -55,7 +55,7 @@ declare global {
     skill?: INotionMultiSelect;
     keywords?: INotionMultiSelect;
     domain?: INotionMultiSelect;
-    numberOfParticipants: INotionNumber;
+    numberOfParticipants: INotionNumber | INotionText;
     participationRate?: INotionNumber;
     asls?: INotionText;
     challenge?: INotionText;
@@ -122,7 +122,7 @@ declare global {
     stacks: ISelectProperty[];
     explain: string;
     contents: string[];
-    numberOfParticipants: number;
+    numberOfParticipants: number | string;
     url: string | null;
   }
   interface INotionDefaultProperties {
@@ -274,7 +274,7 @@ declare global {
     challenge: IRichText[];
     tobe: IRichText[];
     experience: IRichText[];
-    numberOfParticipants: number;
+    numberOfParticipants: number | string;
     participationRate: number | null;
     url: string;
   }

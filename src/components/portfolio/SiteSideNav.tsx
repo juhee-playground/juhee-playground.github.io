@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 
-import { useSettings } from '@/stores/useSettings';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { cn } from '@/utils/classNames';
 
-import { getGameBoyPalette } from './gameboyPalette';
-
-type TSection = 'overview' | 'projects' | 'experience' | 'stats' | 'contact';
+type TSection = 'overview' | 'featured' | 'experience' | 'stats' | 'contact';
 
 const NAV_ITEMS: { id: TSection; label: string }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'featured', label: 'Featured' },
   { id: 'experience', label: 'Experience' },
   { id: 'stats', label: 'Stats' },
   { id: 'contact', label: 'Contact' },
@@ -20,20 +18,24 @@ const scrollToSection = (id: string) => {
 };
 
 const SiteSideNav = () => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { gb } = usePortfolioTheme();
   const [active, setActive] = useState<TSection>('overview');
+  const [items, setItems] = useState(NAV_ITEMS);
+
+  useEffect(() => {
+    setItems(NAV_ITEMS.filter(({ id }) => Boolean(document.getElementById(id))));
+  }, []);
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
 
-    NAV_ITEMS.forEach(({ id }) => {
+    items.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (!el) return;
 
       const observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) setActive(id as TSection);
+          if (entry.isIntersecting) setActive(id);
         },
         { threshold: 0.25 },
       );
@@ -42,22 +44,22 @@ const SiteSideNav = () => {
     });
 
     return () => observers.forEach(o => o.disconnect());
-  }, []);
+  }, [items]);
 
   return (
     <nav
       aria-label='Site sections'
-      className='hidden xl:flex fixed left-8 top-1/2 -translate-y-1/2 flex-col gap-4 z-40'
+      className='fixed top-1/2 left-8 z-40 hidden -translate-y-1/2 flex-col gap-4 xl:flex'
     >
-      {NAV_ITEMS.map(({ id, label }) => (
+      {items.map(({ id, label }) => (
         <button
           key={id}
           onClick={() => scrollToSection(id)}
-          className='flex items-center gap-2.5 text-left group transition-all'
+          className='group flex items-center gap-2.5 text-left transition-all'
         >
           <span
             className={cn(
-              'w-1.5 h-1.5 shrink-0 transition-all duration-200',
+              'h-1.5 w-1.5 shrink-0 transition-all duration-200',
               active === id ? 'scale-125' : 'scale-100',
             )}
             style={{ backgroundColor: active === id ? gb.accent : gb.border }}

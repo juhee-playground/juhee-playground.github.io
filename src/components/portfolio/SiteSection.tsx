@@ -2,9 +2,7 @@ import { ReactNode } from 'react';
 
 import { motion } from 'framer-motion';
 
-import { useSettings } from '@/stores/useSettings';
-
-import { getGameBoyPalette } from './gameboyPalette';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 
 interface ISiteSectionProps {
   children: ReactNode;
@@ -14,13 +12,12 @@ interface ISiteSectionProps {
 }
 
 const SiteSection = ({ children, id, title, onTitleClick }: ISiteSectionProps) => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { gb } = usePortfolioTheme();
 
   return (
     <section
       id={id}
-      className='py-20 flex flex-col gap-8 scroll-mt-14'
+      className='flex scroll-mt-14 flex-col gap-7 py-14 md:py-16'
     >
       {title && (
         <motion.div

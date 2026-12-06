@@ -1,25 +1,23 @@
 import { Link } from 'react-router-dom';
 
+import dayjs from 'dayjs';
 import { motion } from 'framer-motion';
 
-import { useSettings } from '@/stores/useSettings';
-
-import { getGameBoyPalette } from './gameboyPalette';
+import { getFrontendExperienceYears } from '@/constants/developmentStats';
+import COMPANY_DATA from '@/data/DB_company.json';
+import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
+import { parseCompanyData } from '@/utils/parser';
 
 interface ISiteHeroProps {
   onScrollToProjects: () => void;
 }
 
-/** Current Status — 문구 바꿀 때 asOf도 같이 갱신 (이력서 기준) */
-const CURRENT_STATUS = {
-  asOf: '2026.10',
-  bullets: [
-    'Frontend engineer at Tindlo',
-    '6+ years in frontend',
-    'Side projects & personal portfolio in progress',
-    'Open to new opportunities',
-  ],
-} as const;
+const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(company => parseCompanyData(company));
+const CURRENT_STATUS_ADDITIONAL_BULLETS = [
+  'Building products & improving user experiences',
+  'Open to new opportunities',
+];
 
 const STATUS_ITEM_DELAY_BASE = 0.5;
 const STATUS_ITEM_DELAY_STEP = 0.1;
@@ -35,19 +33,26 @@ const itemVariant = {
 };
 
 const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
-  const { pointColor, shellStyle } = useSettings();
-  const gb = getGameBoyPalette(shellStyle, pointColor.hex);
+  const { gb } = usePortfolioTheme();
+  const companyQuery = useCompaniesQuery();
+  const companies = companyQuery.data ?? DB_COMPANY;
+  const currentCompany = companies
+    .filter(company => company.type === 'C' && !company.endDate)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+  const now = dayjs();
+  const frontendExperience = getFrontendExperienceYears(companies, now.toDate());
+  const currentStatusBullets = [
+    currentCompany
+      ? `Frontend Developer at ${currentCompany.name}`
+      : 'Frontend Developer',
+    `${frontendExperience}+ years of frontend experience`,
+    ...CURRENT_STATUS_ADDITIONAL_BULLETS,
+  ];
 
   return (
     <div className='grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center'>
-
       {/* ─── Left ─── */}
-      <motion.div
-        className='flex flex-col gap-5'
-        variants={leftVariants}
-        initial='hidden'
-        animate='show'
-      >
+      <motion.div className='flex flex-col gap-5' variants={leftVariants} initial='hidden' animate='show'>
         <motion.p
           variants={itemVariant}
           className='pixel-font text-body-3xs tracking-[0.15em] uppercase'
@@ -61,14 +66,12 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
           className='text-5xl md:text-6xl font-black tracking-tight leading-none'
           style={{ color: gb.text }}
         >
-          BAEK<br />JU HEE
+          BAEK
+          <br />
+          JU HEE
         </motion.h1>
 
-        <motion.p
-          variants={itemVariant}
-          className='text-base leading-relaxed max-w-105'
-          style={{ color: gb.textDim }}
-        >
+        <motion.p variants={itemVariant} className='text-base leading-relaxed max-w-105' style={{ color: gb.textDim }}>
           복잡한 워크플로우를 직관적인 인터페이스로.
           <br />
           프론트엔드 시스템을 설계하고 빌드합니다.
@@ -117,17 +120,14 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
         }}
       >
         <div className='flex items-center gap-2'>
-          <span
-            className='w-2 h-2 shrink-0 animate-pulse'
-            style={{ backgroundColor: gb.accent }}
-          />
+          <span className='w-2 h-2 shrink-0 animate-pulse' style={{ backgroundColor: gb.accent }} />
           <span className='pixel-font text-body-3xs tracking-wider uppercase' style={{ color: gb.text }}>
             Current Status
           </span>
         </div>
 
         <ul className='flex flex-col gap-3'>
-          {CURRENT_STATUS.bullets.map((line, i) => (
+          {currentStatusBullets.map((line, i) => (
             <motion.li
               key={line}
               initial={{ opacity: 0, x: 10 }}
@@ -135,10 +135,7 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
               transition={{ duration: 0.4, delay: STATUS_ITEM_DELAY_BASE + i * STATUS_ITEM_DELAY_STEP }}
               className='flex items-start gap-2.5'
             >
-              <span
-                className='mt-1.5 w-1.5 h-1.5 shrink-0'
-                style={{ backgroundColor: gb.accent }}
-              />
+              <span className='mt-1.5 w-1.5 h-1.5 shrink-0' style={{ backgroundColor: gb.accent }} />
               <span className='text-sm leading-relaxed' style={{ color: gb.textDim }}>
                 {line}
               </span>
@@ -146,19 +143,15 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
           ))}
         </ul>
 
-        <div
-          className='pt-4 flex items-center justify-between'
-          style={{ borderTop: `2px solid ${gb.border}` }}
-        >
+        <div className='pt-4 flex items-center justify-between' style={{ borderTop: `2px solid ${gb.border}` }}>
           <span className='pixel-font text-[7px] uppercase tracking-wider' style={{ color: gb.textDim }}>
             As of
           </span>
           <span className='pixel-font text-[8px] tabular-nums' style={{ color: gb.text }}>
-            {CURRENT_STATUS.asOf}
+            {now.format('YYYY.MM')}
           </span>
         </div>
       </motion.div>
-
     </div>
   );
 };

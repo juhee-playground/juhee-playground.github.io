@@ -1,6 +1,5 @@
-import { useSettings } from '@/stores/useSettings';
+import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 
-import { CART_SHELL } from './cartShell';
 import { TCartDeco, TCartTheme } from './companyCartTheme';
 
 interface ICompanyCartridgeItem {
@@ -193,8 +192,7 @@ export const CompanyCartDeco = ({
 
 export const CompanyCartridge = ({ company }: ICompanyCartridgeProps) => {
   const { theme } = company;
-  const { shellStyle } = useSettings();
-  const cart = CART_SHELL[shellStyle] ?? CART_SHELL.dmg;
+  const { cart } = usePortfolioTheme();
   const { body, bodyHi, edgeHi, edgeLo, well, step, ink, muted } = cart;
 
   return (
