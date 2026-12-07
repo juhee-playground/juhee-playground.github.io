@@ -64,16 +64,8 @@ const readKeywordTone = (colorName: string, isDark: boolean, isPrintMode: boolea
   return {
     accent,
     fill,
-    textAlpha: isPrintMode
-      ? KEYWORD_TEXT_ALPHA.solid
-      : isDark
-        ? KEYWORD_TEXT_ALPHA.dark
-        : KEYWORD_TEXT_ALPHA.light,
-    fillAlpha: isPrintMode
-      ? KEYWORD_FILL_ALPHA.print
-      : isDark
-        ? KEYWORD_FILL_ALPHA.dark
-        : KEYWORD_FILL_ALPHA.light,
+    textAlpha: isPrintMode ? KEYWORD_TEXT_ALPHA.solid : isDark ? KEYWORD_TEXT_ALPHA.dark : KEYWORD_TEXT_ALPHA.light,
+    fillAlpha: isPrintMode ? KEYWORD_FILL_ALPHA.print : isDark ? KEYWORD_FILL_ALPHA.dark : KEYWORD_FILL_ALPHA.light,
     borderAlpha: isPrintMode
       ? KEYWORD_BORDER_ALPHA.print
       : isDark
@@ -145,9 +137,10 @@ const SubListItem = ({ info }: ISubListProps) => {
   const projectData = info;
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const readSection = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
-  const readSections = (sections: readonly { key: keyof IProjectData; label: string }[]) => sections
-    .map(section => ({ ...section, content: readSection(projectData[section.key]) }))
-    .filter(section => section.content);
+  const readSections = (sections: readonly { key: keyof IProjectData; label: string }[]) =>
+    sections
+      .map(section => ({ ...section, content: readSection(projectData[section.key]) }))
+      .filter(section => section.content);
 
   const contributionItems = readContributionItems(readSection(projectData.keyContributions));
   const foldedSections = readSections(FOLDED_SECTIONS);
@@ -158,9 +151,10 @@ const SubListItem = ({ info }: ISubListProps) => {
   const periodLabel = projectData.period.replace('~', ' ~ ');
   const projectUrl = projectData.url.trim();
   const showFolded = isDetailOpen;
-  const participationRate = typeof projectData.participationRate === 'number'
-    ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, projectData.participationRate))
-    : null;
+  const participationRate =
+    typeof projectData.participationRate === 'number'
+      ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, projectData.participationRate))
+      : null;
   const teamComposition = formatTeamComposition(projectData.numberOfParticipants, true);
 
   return (
@@ -171,7 +165,10 @@ const SubListItem = ({ info }: ISubListProps) => {
             ▶
           </span>
           {projectData.slug && !isPrintMode ? (
-            <Link to={`/projects/${projectData.slug}`} className='text-xl font-semibold leading-none m-0 hover:underline'>
+            <Link
+              to={`/projects/${projectData.slug}`}
+              className='text-xl font-semibold leading-none m-0 hover:underline'
+            >
               {projectData.name}
             </Link>
           ) : (
@@ -181,43 +178,40 @@ const SubListItem = ({ info }: ISubListProps) => {
           )}
         </div>
 
-      <p className='m-0 ml-auto flex flex-wrap items-center gap-x-1'>
-        {periodLabel && (
-          <>
-            <span className='text-sm leading-none m-0'>{periodLabel}</span>
-            <span className='text-sm leading-none m-0'>|</span>
-          </>
-        )}
-        <span className='text-sm font-semibold leading-none m-0'>{teamComposition}</span>
-        {participationRate !== null && (
-          <>
-            <span className='text-sm leading-none m-0'> | 참여비율 </span>
-            {isPrintMode ? (
-              <span className='text-sm font-semibold leading-none m-0'>{participationRate}%</span>
-            ) : (
-              <span
-                role='progressbar'
-                aria-valuenow={participationRate}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label='참여비율'
-                className={cn(
-                  'inline-block h-1.5 w-16 overflow-hidden rounded-full',
-                  isDark ? 'bg-white/12' : 'bg-black/10',
-                )}
-              >
+        <p className='m-0 ml-auto flex flex-wrap items-center gap-x-1'>
+          {periodLabel && (
+            <>
+              <span className='text-sm leading-none m-0'>{periodLabel}</span>
+              <span className='text-sm leading-none m-0'>|</span>
+            </>
+          )}
+          <span className='text-sm font-semibold leading-none m-0'>{teamComposition}</span>
+          {participationRate !== null && (
+            <>
+              <span className='text-sm leading-none m-0'> | 기여도 </span>
+              {isPrintMode ? (
+                <span className='text-sm font-semibold leading-none m-0'>{participationRate}%</span>
+              ) : (
                 <span
+                  role='progressbar'
+                  aria-valuenow={participationRate}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label='기여도'
                   className={cn(
-                    'block h-full rounded-full',
-                    isDark ? 'bg-white/70' : 'bg-black/55',
+                    'inline-block h-1.5 w-16 overflow-hidden rounded-full',
+                    isDark ? 'bg-white/12' : 'bg-black/10',
                   )}
-                  style={{ width: `${participationRate}%` }}
-                />
-              </span>
-            )}
-          </>
-        )}
-      </p>
+                >
+                  <span
+                    className={cn('block h-full rounded-full', isDark ? 'bg-white/70' : 'bg-black/55')}
+                    style={{ width: `${participationRate}%` }}
+                  />
+                </span>
+              )}
+            </>
+          )}
+        </p>
       </div>
 
       {projectUrl && (
