@@ -3585,7 +3585,7 @@
     "isVisible": {
       "id": "HZq%7D",
       "type": "checkbox",
-      "checkbox": false
+      "checkbox": true
     },
     "keywords": {
       "id": "IqY%3C",
