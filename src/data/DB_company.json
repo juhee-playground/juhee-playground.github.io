@@ -3,7 +3,7 @@
         "order": {
             "id": "Bl%5E%5C",
             "type": "number",
-            "number": 3
+            "number": 4
         },
         "period": {
             "id": "JUrG",
@@ -45,7 +45,7 @@
                 {
                     "type": "text",
                     "text": {
-                        "content": "좋아하는 일을 자기개발로 발전시키기 위한 토이 프로젝트.",
+                        "content": "개인적인 관심과 문제의식에서 출발한 서비스부터 외주 개발 프로젝트까지, 다양한 환경에서 기획과 개발을 수행한 프로젝트.",
                         "link": null
                     },
                     "annotations": {
@@ -56,10 +56,15 @@
                         "code": false,
                         "color": "default"
                     },
-                    "plain_text": "좋아하는 일을 자기개발로 발전시키기 위한 토이 프로젝트.",
+                    "plain_text": "개인적인 관심과 문제의식에서 출발한 서비스부터 외주 개발 프로젝트까지, 다양한 환경에서 기획과 개발을 수행한 프로젝트.",
                     "href": null
                 }
             ]
+        },
+        "participationHistory": {
+            "id": "je%5CO",
+            "type": "rich_text",
+            "rich_text": []
         },
         "scale": {
             "id": "lJzh",
@@ -88,9 +93,9 @@
             "id": "oB_p",
             "type": "select",
             "select": {
-                "id": "acd6def7-0b70-4dc1-aacf-f510c864ed57",
-                "name": "개발자",
-                "color": "purple"
+                "id": "UXQP",
+                "name": "웹 개발자",
+                "color": "yellow"
             }
         },
         "department": {
@@ -123,7 +128,7 @@
                 {
                     "type": "text",
                     "text": {
-                        "content": "토이프로젝트",
+                        "content": "Side Projects",
                         "link": null
                     },
                     "annotations": {
@@ -134,7 +139,7 @@
                         "code": false,
                         "color": "default"
                     },
-                    "plain_text": "토이프로젝트",
+                    "plain_text": "Side Projects",
                     "href": null
                 }
             ]
@@ -145,7 +150,7 @@
         "order": {
             "id": "Bl%5E%5C",
             "type": "number",
-            "number": 1
+            "number": 2
         },
         "period": {
             "id": "JUrG",
@@ -191,7 +196,7 @@
                 {
                     "type": "text",
                     "text": {
-                        "content": "- 웨어러블 EPTS를 기반으로 스포츠 데이터를 분석하여 전문가를 위한 데이터 시각화 서비스를 제공.\n- 다양한 국가의 고객들에게 서비스를 제공하며, 특히 축구팀의 경기력 향상을 위해 다양한 각도에서 데이터를 분석하고 제공.",
+                        "content": "선수들이 착용한 웨어러블 기기로 수집한 경기 데이터를 코치가 분석할 수 있는 스포츠 데이터 서비스를 국내외 구단에 제공했습니다.",
                         "link": null
                     },
                     "annotations": {
@@ -202,10 +207,15 @@
                         "code": false,
                         "color": "default"
                     },
-                    "plain_text": "- 웨어러블 EPTS를 기반으로 스포츠 데이터를 분석하여 전문가를 위한 데이터 시각화 서비스를 제공.\n- 다양한 국가의 고객들에게 서비스를 제공하며, 특히 축구팀의 경기력 향상을 위해 다양한 각도에서 데이터를 분석하고 제공.",
+                    "plain_text": "선수들이 착용한 웨어러블 기기로 수집한 경기 데이터를 코치가 분석할 수 있는 스포츠 데이터 서비스를 국내외 구단에 제공했습니다.",
                     "href": null
                 }
             ]
+        },
+        "participationHistory": {
+            "id": "je%5CO",
+            "type": "rich_text",
+            "rich_text": []
         },
         "scale": {
             "id": "lJzh",
@@ -214,7 +224,7 @@
                 {
                     "type": "text",
                     "text": {
-                        "content": "30",
+                        "content": "40",
                         "link": null
                     },
                     "annotations": {
@@ -225,7 +235,7 @@
                         "code": false,
                         "color": "default"
                     },
-                    "plain_text": "30",
+                    "plain_text": "40",
                     "href": null
                 }
             ]
@@ -291,7 +301,7 @@
         "order": {
             "id": "Bl%5E%5C",
             "type": "number",
-            "number": 2
+            "number": 3
         },
         "period": {
             "id": "JUrG",
@@ -337,7 +347,7 @@
                 {
                     "type": "text",
                     "text": {
-                        "content": "운영/ 자문/ 펀딩 플랫폼을 제공하며 브랜딩관련 유통 사업을 주요 서비스로 운영.",
+                        "content": "브랜딩·유통 사업을 운영하며 자사 쇼핑몰을 직접 운영한 회사입니다.",
                         "link": null
                     },
                     "annotations": {
@@ -348,10 +358,15 @@
                         "code": false,
                         "color": "default"
                     },
-                    "plain_text": "운영/ 자문/ 펀딩 플랫폼을 제공하며 브랜딩관련 유통 사업을 주요 서비스로 운영.",
+                    "plain_text": "브랜딩·유통 사업을 운영하며 자사 쇼핑몰을 직접 운영한 회사입니다.",
                     "href": null
                 }
             ]
+        },
+        "participationHistory": {
+            "id": "je%5CO",
+            "type": "rich_text",
+            "rich_text": []
         },
         "scale": {
             "id": "lJzh",
@@ -437,13 +452,13 @@
         "order": {
             "id": "Bl%5E%5C",
             "type": "number",
-            "number": 3
+            "number": 1
         },
         "period": {
             "id": "JUrG",
             "type": "date",
             "date": {
-                "start": "2025-02-03",
+                "start": "2025-10-01",
                 "end": null,
                 "time_zone": null
             }
@@ -483,24 +498,7 @@
                 {
                     "type": "text",
                     "text": {
-                        "content": "Tindlo는 일정, 태스크, 로드맵을 단일 데이터 모델로 통합하는 협업 플랫폼.\n- ",
-                        "link": null
-                    },
-                    "annotations": {
-                        "bold": true,
-                        "italic": false,
-                        "strikethrough": false,
-                        "underline": false,
-                        "code": false,
-                        "color": "default"
-                    },
-                    "plain_text": "Tindlo는 일정, 태스크, 로드맵을 단일 데이터 모델로 통합하는 협업 플랫폼.\n- ",
-                    "href": null
-                },
-                {
-                    "type": "text",
-                    "text": {
-                        "content": "시간 기반 뷰와 자유 배치 캔버스를 통해 동일한 태스크를 다양한 관점에서 표현.\n- 실시간 동기화로 복잡한 팀 워크플로우를 유연하게 관리.",
+                        "content": "팀과 조직의 일정·업무를 통합 관리하는 B2B 협업 플랫폼을 개발하는 초기 스타트업입니다.",
                         "link": null
                     },
                     "annotations": {
@@ -511,7 +509,30 @@
                         "code": false,
                         "color": "default"
                     },
-                    "plain_text": "시간 기반 뷰와 자유 배치 캔버스를 통해 동일한 태스크를 다양한 관점에서 표현.\n- 실시간 동기화로 복잡한 팀 워크플로우를 유연하게 관리.",
+                    "plain_text": "팀과 조직의 일정·업무를 통합 관리하는 B2B 협업 플랫폼을 개발하는 초기 스타트업입니다.",
+                    "href": null
+                }
+            ]
+        },
+        "participationHistory": {
+            "id": "je%5CO",
+            "type": "rich_text",
+            "rich_text": [
+                {
+                    "type": "text",
+                    "text": {
+                        "content": "[\n  {\n    \"type\": \"창업 초기 개발 참여\",\n    \"start\": \"2024-10\",\n    \"end\": \"2025-01\"\n  },\n  {\n    \"type\": \"프리랜서\",\n    \"start\": \"2025-02\",\n    \"end\": \"2025-09\"\n  }\n]",
+                        "link": null
+                    },
+                    "annotations": {
+                        "bold": false,
+                        "italic": false,
+                        "strikethrough": false,
+                        "underline": false,
+                        "code": true,
+                        "color": "default"
+                    },
+                    "plain_text": "[\n  {\n    \"type\": \"창업 초기 개발 참여\",\n    \"start\": \"2024-10\",\n    \"end\": \"2025-01\"\n  },\n  {\n    \"type\": \"프리랜서\",\n    \"start\": \"2025-02\",\n    \"end\": \"2025-09\"\n  }\n]",
                     "href": null
                 }
             ]
@@ -544,7 +565,7 @@
             "type": "select",
             "select": {
                 "id": "LgOg",
-                "name": "프런트 리드개발자",
+                "name": "프런트 개발자",
                 "color": "green"
             }
         },
