@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { motion } from 'framer-motion';
 
-import { getFrontendExperienceYears } from '@/constants/developmentStats';
+import { getDevelopmentExperienceYears } from '@/constants/developmentStats';
 import COMPANY_DATA from '@/data/DB_company.json';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
@@ -40,12 +40,12 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
     .filter(company => company.type === 'C' && !company.endDate)
     .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
   const now = dayjs();
-  const frontendExperience = getFrontendExperienceYears(companies, now.toDate());
+  const developmentExperience = getDevelopmentExperienceYears(companies, now.toDate());
   const currentStatusBullets = [
     currentCompany
       ? `Frontend Developer at ${currentCompany.name}`
       : 'Frontend Developer',
-    `${frontendExperience}+ years of frontend experience`,
+    `${developmentExperience}+ years of development experience`,
     ...CURRENT_STATUS_ADDITIONAL_BULLETS,
   ];
 
@@ -61,21 +61,22 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
           ▸ Frontend Developer
         </motion.p>
 
-        <motion.h1
-          variants={itemVariant}
-          className='text-5xl md:text-6xl font-black tracking-tight leading-none'
-          style={{ color: gb.text }}
-        >
-          BAEK
-          <br />
-          JU HEE
-        </motion.h1>
+        <motion.div variants={itemVariant} className='flex flex-col gap-2'>
+          <h1
+            className='m-0 text-5xl font-black tracking-tight leading-none md:text-6xl'
+            style={{ color: gb.text }}
+          >
+            BAEK
+            <br />
+            JU HEE
+          </h1>
 
-        <motion.p variants={itemVariant} className='text-base leading-relaxed max-w-105' style={{ color: gb.textDim }}>
-          불편한 게 있으면 고치고,
-          <br />
-          필요한 게 있으면 직접 만듭니다.
-        </motion.p>
+          <p className='m-0 max-w-105 text-base leading-relaxed md:text-lg' style={{ color: gb.text }}>
+            불편한 게 있으면 고치고,
+            <br />
+            필요한 게 있으면 직접 만듭니다.
+          </p>
+        </motion.div>
 
         <motion.div variants={itemVariant} className='flex flex-wrap gap-3 pt-1'>
           <button

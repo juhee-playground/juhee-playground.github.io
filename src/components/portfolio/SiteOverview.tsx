@@ -20,13 +20,6 @@ const SiteOverview = () => {
         boxShadow: `3px 3px 0 ${gb.border}`,
       }}
     >
-      <div className='flex items-center gap-2'>
-        <span className='pixel-font text-body-2xs tracking-widest uppercase' style={{ color: gb.text }}>
-          Overview
-        </span>
-        <div className='flex-1 h-0.5 rounded-sm' style={{ backgroundColor: gb.border }} />
-      </div>
-
       <div className='flex flex-col gap-1.5'>
         <p className='m-0 text-base font-bold tracking-tight md:text-lg' style={{ color: gb.text }}>
           {DEVELOPER_OVERVIEW.title}

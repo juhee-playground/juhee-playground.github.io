@@ -1,6 +1,5 @@
 import { getCareerYears } from '@/utils/getCareerYears';
 
-const FRONTEND_CAREER_START_DATE = '2018-07-01';
 const PROFESSIONAL_COMPANY_TYPE = 'C';
 const SIDE_PROJECT_COMPANY_TYPE = 'T';
 const DOMAIN_LABELS = [
@@ -30,22 +29,6 @@ export type TDevelopmentStat = {
 };
 
 const toPeriod = ({ startDate, endDate }: TDevelopmentCompany) => ({ startDate, endDate });
-
-export const getFrontendExperienceYears = (
-  companies: readonly TDevelopmentCompany[],
-  now = new Date(),
-): number => {
-  const frontendEmployment = companies
-    .filter(
-      company =>
-        company.type === PROFESSIONAL_COMPANY_TYPE &&
-        company.startDate &&
-        company.startDate >= FRONTEND_CAREER_START_DATE,
-    )
-    .map(toPeriod);
-
-  return getCareerYears(frontendEmployment, now);
-};
 
 /** 회사 경력(type C) 전체를 공백·중복 없이 합산한 개발 경력 연수. */
 export const getDevelopmentExperienceYears = (

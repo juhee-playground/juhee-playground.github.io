@@ -2,7 +2,6 @@ import {
   getCoreDomains,
   getDevelopmentExperienceYears,
   getDevelopmentStats,
-  getFrontendExperienceYears,
   getProjectsByCompanyType,
   getValidProjects,
   TDevelopmentCompany,
@@ -36,10 +35,6 @@ describe('developmentStats', () => {
         NOW,
       ),
     ).toBe(3);
-  });
-
-  it('keeps the frontend-only experience used by the hero', () => {
-    expect(getFrontendExperienceYears(COMPANIES, NOW)).toBe(5);
   });
 
   it('keeps hidden or slug-less projects and drops empty or unlinked rows', () => {

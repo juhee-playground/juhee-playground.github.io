@@ -42,7 +42,7 @@ const BASE_DMG: TShellBase = {
   border: '#b4b3a4',
   borderStrong: '#6a695e',
   text: '#2b2b28',
-  textDim: '#6e6d62',
+  textDim: '#4f4e46',
 };
 
 const BASE_LIGHT: TShellBase = {
@@ -52,7 +52,7 @@ const BASE_LIGHT: TShellBase = {
   border: '#e4e7ee',
   borderStrong: '#c8ced8',
   text: '#1a1d24',
-  textDim: '#8a91a0',
+  textDim: '#5c6472',
 };
 
 const BASE_POCKET: TShellBase = {
