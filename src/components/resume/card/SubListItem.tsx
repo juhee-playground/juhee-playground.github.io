@@ -220,72 +220,81 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
   const compactDescription = readSection(projectData.summary) || contributionItems[0] || '';
   const showTeam = displayLevel === 'primary';
   const titleSize = isPrintMode ? 'text-sm' : 'text-base';
+  const metaTextClass = cn(
+    isPrintMode ? 'text-xs text-[#555]' : 'text-sm',
+    !isPrintMode && (isDark ? 'text-white/60' : 'text-black/60'),
+  );
+  const showTeamMeta = showTeam && Boolean(teamComposition);
+  const showRateMeta = isContributionVisible && participationRate !== null;
+  const showMetaRow = showTeamMeta || showRateMeta;
   const sectionSpacing = isCompact ? (isPrintMode ? 'my-1' : 'my-2') : isPrintMode ? 'my-2' : 'my-3';
   const techStackText = projectData.techStackOptions.map(stack => stack.name).join(', ');
+  const titleNode =
+    projectData.slug && !isPrintMode ? (
+      <Link
+        to={`/projects/${projectData.slug}`}
+        className={cn('m-0 min-w-0 flex-1 break-keep font-semibold leading-snug hover:underline', titleSize)}
+      >
+        {projectName}
+      </Link>
+    ) : (
+      <h4 className={cn('m-0 min-w-0 flex-1 break-keep font-semibold leading-snug', titleSize)}>
+        {projectName}
+      </h4>
+    );
 
   return (
     <section className={cn('print-keep pb-0.5', sectionSpacing)} key={`project__${projectData.id}`}>
       <div className='my-1 flex w-full flex-col gap-1'>
-        {projectData.slug && !isPrintMode ? (
-          <Link
-            to={`/projects/${projectData.slug}`}
-            className={cn('m-0 min-w-0 font-semibold leading-snug hover:underline', titleSize)}
-          >
-            {projectName}
-          </Link>
-        ) : (
-          <h4 className={cn('m-0 min-w-0 font-semibold leading-snug', titleSize)}>
-            {projectName}
-          </h4>
-        )}
+        <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
+          {titleNode}
+          {periodLabel && (
+            <span className={cn('m-0 shrink-0 tabular-nums leading-snug', metaTextClass)}>{periodLabel}</span>
+          )}
+        </div>
 
-        <p
-          className={cn(
-            'm-0 flex flex-wrap items-center gap-x-1.5 gap-y-1',
-            isPrintMode ? 'text-xs' : 'text-sm',
-            isPrintMode && 'text-[#555]',
-            !isPrintMode && (isDark ? 'text-white/60' : 'text-black/60'),
-          )}
-        >
-          {periodLabel && <span className='m-0 tabular-nums leading-snug'>{periodLabel}</span>}
-          {periodLabel && showTeam && teamComposition && <span className='m-0 leading-snug'>·</span>}
-          {showTeam && teamComposition && <span className='m-0 leading-snug'>{teamComposition}</span>}
-          {isContributionVisible && participationRate !== null && (
-            <>
-              <span className='m-0 leading-snug'>· 기여도</span>
-              {!isPrintMode && (
-                <Tooltip
-                  arrow
-                  placement='bottom-start'
-                  title={<ContributionBreakdown contribution={projectData.contribution} />}
-                >
-                <span className='inline-flex cursor-help items-center gap-1.5'>
-                <span
-                  role='progressbar'
-                  aria-valuenow={participationRate}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label='기여도'
-                  className={cn(
-                    'inline-block h-1.5 w-16 overflow-hidden rounded-full',
-                    isDark ? 'bg-white/12' : 'bg-black/10',
-                  )}
-                >
-                  <span
-                    className={cn('block h-full rounded-full', isDark ? 'bg-white/70' : 'bg-black/55')}
-                    style={{ width: `${participationRate}%` }}
-                  />
+        {showMetaRow && (
+          <p className={cn('m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1', metaTextClass)}>
+            {showTeamMeta && <span className='m-0 leading-snug'>{teamComposition}</span>}
+            {showRateMeta && (
+              <>
+                <span className='m-0 leading-snug'>
+                  {showTeamMeta ? '· 기여도' : '기여도'}
                 </span>
-                <span className='m-0 font-semibold tabular-nums leading-snug'>{participationRate}%</span>
-                </span>
-                </Tooltip>
-              )}
-              {isPrintMode && (
-                <span className='m-0 font-semibold tabular-nums leading-snug'>{participationRate}%</span>
-              )}
-            </>
-          )}
-        </p>
+                {!isPrintMode && (
+                  <Tooltip
+                    arrow
+                    placement='bottom-start'
+                    title={<ContributionBreakdown contribution={projectData.contribution} />}
+                  >
+                    <span className='inline-flex cursor-help items-center gap-1.5'>
+                      <span
+                        role='progressbar'
+                        aria-valuenow={participationRate}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label='기여도'
+                        className={cn(
+                          'inline-block h-1.5 w-16 overflow-hidden rounded-full',
+                          isDark ? 'bg-white/12' : 'bg-black/10',
+                        )}
+                      >
+                        <span
+                          className={cn('block h-full rounded-full', isDark ? 'bg-white/70' : 'bg-black/55')}
+                          style={{ width: `${participationRate}%` }}
+                        />
+                      </span>
+                      <span className='m-0 font-semibold tabular-nums leading-snug'>{participationRate}%</span>
+                    </span>
+                  </Tooltip>
+                )}
+                {isPrintMode && (
+                  <span className='m-0 font-semibold tabular-nums leading-snug'>{participationRate}%</span>
+                )}
+              </>
+            )}
+          </p>
+        )}
 
         {isContributionVisible && isPrintMode && scoreItems.length > 0 && (
           <p className='m-0 text-[11px] leading-snug text-[#666]'>
