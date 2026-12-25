@@ -9,16 +9,25 @@ interface IContactProperties {
   portfolio: string | undefined;
 }
 
+type THeadingTone = 'point' | 'muted';
+
 interface INavProfileProps {
   info: INavInfoItems;
   compact?: boolean;
   /** 인쇄 헤더용: CONTACT 제목/구분선 없이 항목만 */
   plain?: boolean;
+  headingTone?: THeadingTone;
 }
 
-const ProfileInfoBox = ({ info, compact = false, plain = false }: INavProfileProps) => {
+const ProfileInfoBox = ({
+  info,
+  compact = false,
+  plain = false,
+  headingTone = 'point',
+}: INavProfileProps) => {
   const { pointColor } = useSettings();
   const lang = 'ko';
+  const isMutedHeading = headingTone === 'muted';
 
   const contactInfo: IContactProperties = {
     email: import.meta.env.VITE_APP_EMAIL,
@@ -36,10 +45,11 @@ const ProfileInfoBox = ({ info, compact = false, plain = false }: INavProfilePro
           <div className='flex items-center'>
             {!compact && (isContact ? <ContactRevealButton>{headingIcon}</ContactRevealButton> : headingIcon)}
             <h4
-              style={{ color: pointColor.hex }}
+              style={isMutedHeading ? undefined : { color: pointColor.hex }}
               className={cn(
                 'm-0 px-1 leading-4',
                 compact ? 'text-[10px] font-semibold tracking-[0.14em] uppercase' : 'pixel-font text-[11px]',
+                isMutedHeading && 'text-[#8a8a8a]',
               )}
             >
               {info.title}
@@ -87,10 +97,12 @@ const ProfileInfoBox = ({ info, compact = false, plain = false }: INavProfilePro
 
       {info.isBasic && info.basic && (
         <div className='flex w-full'>
-          <ul className='m-0 flex w-full list-none flex-row flex-wrap gap-1 p-0'>
+          <ul className='m-0 flex w-full list-none flex-col gap-1 p-0'>
             {info.basic.map((item: IMultilangText, index: number) => (
-              <li className='flex flex-col pr-2 leading-4' key={`profile_basic_${index}`}>
-                <span className='m-0 text-[11px] font-normal'>{item[lang]}</span>
+              <li className='min-w-0 leading-4' key={`profile_basic_${index}`}>
+                <span className='m-0 block break-keep text-[11px] font-normal leading-relaxed wrap-break-word'>
+                  {item[lang]}
+                </span>
               </li>
             ))}
           </ul>

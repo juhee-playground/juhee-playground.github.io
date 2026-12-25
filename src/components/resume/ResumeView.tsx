@@ -8,7 +8,6 @@ import { ProjectSelectionEditor } from '@/components/resume/filter/ProjectSelect
 import PointStackCard from '@/components/resume/overview/Card';
 import LeftSection from '@/components/resume/panel/LeftInfoPanel';
 import ProfileInfoBox from '@/components/resume/panel/ProfileInfoBox';
-import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
 import SideProjectSection from '@/components/resume/SideProjectSection';
 import TechSkillsSection from '@/components/resume/TechSkillsSection';
 import ProfileInfo from '@/data/DB_profileInfo.json';
@@ -259,14 +258,15 @@ const ResumeView = ({
           pointColor={pointColorHex}
         />
 
-        <section className={cn('print-keep', mode === 'print' ? 'mt-3 px-1 pb-1 pt-2' : 'mt-2 p-2')}>
-          <ResumeSectionHeading label='EDUCATION / CERTIFICATION' keepWithNext />
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-            {printFooterInfos.map(info => (
-              <ProfileInfoBox key={info.title} info={info} compact />
-            ))}
-          </div>
-        </section>
+        {mode === 'print' && (
+          <section className='print-keep mt-3 px-1 pb-1 pt-2'>
+            <div className='grid grid-cols-2 gap-4'>
+              {printFooterInfos.map(info => (
+                <ProfileInfoBox key={info.title} info={info} compact headingTone='muted' />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

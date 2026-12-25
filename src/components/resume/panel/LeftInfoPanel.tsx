@@ -9,9 +9,13 @@ import { PrintProfilePhoto } from './PrintProfilePhoto';
 import ProfileInfoBox from './ProfileInfoBox';
 
 const contactInfo = ProfileInfo.find(item => item.title === 'CONTACT');
-const MAIN_SECTION_TITLES = ['CONTACT', 'EDUCATION', 'CERTIFICATION'] as const;
+const MAIN_SECTION_TITLES = ['CONTACT'] as const;
+const PRINT_ASIDE_TITLES = ['HOBBY', 'SPECIALTY'] as const;
 const screenAsideInfos = ProfileInfo.filter(
   item => !MAIN_SECTION_TITLES.some(title => title === item.title),
+);
+const printAsideInfos = ProfileInfo.filter(item =>
+  PRINT_ASIDE_TITLES.some(title => title === item.title),
 );
 
 const LeftInfoPanel = () => {
@@ -51,6 +55,13 @@ const LeftInfoPanel = () => {
             {contactInfo && (
               <div className='contact max-w-[420px]'>
                 <ProfileInfoBox info={contactInfo} compact plain />
+              </div>
+            )}
+            {printAsideInfos.length > 0 && (
+              <div className='grid grid-cols-2 gap-x-6 gap-y-2'>
+                {printAsideInfos.map(info => (
+                  <ProfileInfoBox key={info.title} info={info} compact headingTone='muted' />
+                ))}
               </div>
             )}
           </section>
