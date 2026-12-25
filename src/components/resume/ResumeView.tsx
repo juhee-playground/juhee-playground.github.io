@@ -15,9 +15,9 @@ import ProfileInfo from '@/data/DB_profileInfo.json';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
 
-const PRINT_FOOTER_TITLES = ['EDUCATION', 'CERTIFICATION'] as const;
-const printFooterInfos = ProfileInfo.filter(item =>
-  PRINT_FOOTER_TITLES.some(title => title === item.title),
+const PRINT_FOOTER_TITLES = ['EDUCATION', 'CERTIFICATION', 'HOBBY', 'SPECIALTY'] as const;
+const printFooterInfos = PRINT_FOOTER_TITLES.flatMap(title =>
+  ProfileInfo.filter(item => item.title === title),
 );
 
 const SORT_OPTIONS = [
@@ -301,7 +301,7 @@ const ResumeView = ({
 
         {mode === 'print' && (
           <section className='print-keep mt-3 px-1 pb-1 pt-2'>
-            <div className='grid grid-cols-2 gap-4'>
+            <div className='grid grid-cols-2 gap-x-4 gap-y-3'>
               {printFooterInfos.map(info => (
                 <ProfileInfoBox key={info.title} info={info} compact headingTone='muted' />
               ))}
