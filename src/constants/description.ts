@@ -1,26 +1,25 @@
+export const DEVELOPER_OVERVIEW = {
+  title: 'Product-minded Frontend Engineer',
+  summary: '사용하기 편한 제품과 유지보수하기 좋은 코드를 만드는 개발자',
+};
+
 const CONTENT_MAIN = [
   {
-    content: '사용자 흐름을 파악해 불편한 UX를 개선하고 반복 작업을 최소화',
-    bold: '불편한 UX를 개선하고 반복 작업을 최소화',
+    content: '기능을 구현하는 것보다 사용자의 문제를 해결하는 것을 중요하게 생각합니다.',
+    bold: '사용자의 문제를 해결하는 것',
   },
   {
-    content: 'Drag & Resize, Undo 등 복잡한 사용자 인터랙션 구현',
-    bold: '복잡한 사용자 인터랙션 구현',
+    content: '시간이 지나도 누구나 쉽게 이해하고 수정할 수 있는 코드를 지향합니다.',
+    bold: '누구나 쉽게 이해하고 수정할 수 있는 코드',
   },
   {
-    content: '서버 상태와 화면의 변경 상태를 구분하고, 실시간 데이터 동기화 구조 설계',
-    bold: '서버 상태와 화면의 변경 상태를 구분',
+    content: '추측에 의존하기보다 문제의 원인을 분석하고 근거를 바탕으로 개선합니다.',
+    bold: '근거를 바탕으로 개선',
   },
   {
-    content: '초기 제품 개발부터 기능 확장, 테스트, 배포까지 제품 개발 전반 경험',
-    bold: '제품 개발 전반 경험',
+    content: '일상에서 발견한 불편함을 직접 서비스로 만들어 해결하는 것을 좋아합니다.',
+    bold: '직접 서비스로 만들어 해결',
   },
 ];
 
 export default CONTENT_MAIN;
-
-/** Overview 상단 / 소개용 한 줄 정의 */
-export const DEVELOPER_OVERVIEW = {
-  title: 'User-focused Frontend Engineer',
-  summary: '불편한 점을 발견하고, 사용하기 쉽게 만드는 프런트엔드 개발자',
-};
