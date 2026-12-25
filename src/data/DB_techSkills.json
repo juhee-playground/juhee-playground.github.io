@@ -2,19 +2,21 @@
   {
     "category": "Frontend",
     "primary": ["React", "TypeScript", "JavaScript"],
-    "secondary": ["Next.js", "Vue.js", "Tailwind CSS", "Styled-components", "SCSS"]
+    "secondary": ["Next.js", "Vue.js", "Tailwind CSS"]
   },
   {
     "category": "State & Data",
-    "primary": ["Zustand", "TanStack Query"],
-    "secondary": ["REST API", "SSE", "WebSocket"]
+    "primary": ["TanStack Query", "Zustand"],
+    "secondary": ["SSE", "WebSocket"]
   },
   {
-    "category": "Testing & Infrastructure",
-    "primary": [],
-    "secondary": [
-      "Vitest, Jest, React Testing Library, Storybook",
-      "Vite, GitHub Actions, AWS S3, CloudFront"
-    ]
+    "category": "Testing",
+    "primary": ["Vitest", "React Testing Library"],
+    "secondary": ["Storybook"]
+  },
+  {
+    "category": "Build & Infrastructure",
+    "primary": ["GitHub Actions"],
+    "secondary": ["Vite", "AWS (S3, CloudFront)"]
   }
 ]
