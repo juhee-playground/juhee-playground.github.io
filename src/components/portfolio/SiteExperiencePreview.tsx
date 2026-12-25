@@ -8,9 +8,13 @@ import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { parseCompanyData } from '@/utils/parser';
+import { formatResumeRole } from '@/utils/resumeDisplay';
+import { sortProjectsByResumeOrder } from '@/utils/sortProjectsByResumeOrder';
 
 import { CompanyCartridge } from './CompanyCartridge';
-import { getCompanyCartTheme } from './companyCartTheme';
+import { getCompanyCartTheme, FALLBACK_CART_THEME } from './companyCartTheme';
+
+const KEY_CONTRIBUTION_LIMIT = 3;
 
 const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(c => parseCompanyData(c));
 
@@ -71,11 +75,14 @@ const SiteExperiencePreview = () => {
   );
   const selectedCompany = companies.find(company => company.id === selectedCompanyId) ?? companies[0];
   const selectedProjects = selectedCompany
-    ? projects.filter(project => project.companyId === selectedCompany.id)
+    ? sortProjectsByResumeOrder(projects.filter(project => project.companyId === selectedCompany.id))
     : [];
 
-  const getCompanyProjectCount = (companyId: string) =>
-    projects.filter(project => project.companyId === companyId).length;
+  const keyContributions = selectedCompany?.keyContributions.slice(0, KEY_CONTRIBUTION_LIMIT) ?? [];
+  const selectedLogo: { logoLabel?: string; logoSrc?: string; logoEmoji?: string } = selectedCompany
+    ? getCartLogo(selectedCompany)
+    : {};
+  const selectedCartTheme = selectedCompany ? getCompanyCartTheme(selectedCompany.name) : FALLBACK_CART_THEME;
 
   return (
     <div className='flex flex-col gap-5'>
@@ -114,7 +121,16 @@ const SiteExperiencePreview = () => {
               style={isDarkShell ? undefined : { color: gb.text }}
             >
               {selectedCompany.iconEmoji && <span>{selectedCompany.iconEmoji}</span>}
-              {!selectedCompany.iconEmoji && selectedCompany.iconUrl && (
+              {!selectedCompany.iconEmoji && selectedLogo.logoLabel && (
+                <span
+                  aria-hidden='true'
+                  className='flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold tracking-wide text-white'
+                  style={{ backgroundColor: selectedCartTheme.accent }}
+                >
+                  {selectedLogo.logoLabel}
+                </span>
+              )}
+              {!selectedCompany.iconEmoji && !selectedLogo.logoLabel && selectedCompany.iconUrl && (
                 <img src={selectedCompany.iconUrl} alt='' className='h-7 w-7 rounded-sm object-cover' />
               )}
               <span>{selectedCompany.name}</span>
@@ -123,7 +139,7 @@ const SiteExperiencePreview = () => {
               className={`shrink-0 text-sm font-medium tabular-nums ${detailDateClass}`}
               style={isDarkShell ? undefined : { color: gb.textDim }}
             >
-              {selectedCompany.startDate}~{selectedCompany.endDate ?? 'Now'}
+              {formatCartPeriod(selectedCompany.startDate, selectedCompany.endDate)}
             </span>
           </div>
           <p
@@ -131,21 +147,9 @@ const SiteExperiencePreview = () => {
             style={isDarkShell ? undefined : { color: gb.textDim }}
           >
             <span className='font-semibold' style={{ color: gb.text }}>
-              {selectedCompany.role}
+              {formatResumeRole(selectedCompany.role)}
             </span>
             {selectedCompany.department && <span> | {selectedCompany.department}</span>}
-            {selectedCompany.scale && (
-              <>
-                <span> | 회사규모: </span>
-                <span className='font-semibold' style={{ color: gb.text }}>
-                  {selectedCompany.scale}
-                </span>
-              </>
-            )}
-            <span> | 프로젝트 수: </span>
-            <span className='font-semibold' style={{ color: gb.text }}>
-              {projectQuery.isLoading ? '-' : getCompanyProjectCount(selectedCompany.id)}
-            </span>
           </p>
           {selectedCompany.description.length > 0 && (
             <div
@@ -160,7 +164,7 @@ const SiteExperiencePreview = () => {
             </div>
           )}
 
-          {selectedCompany.keyContributions.length > 0 && (
+          {keyContributions.length > 0 && (
             <div className='mt-1 flex flex-col gap-2'>
               <span
                 className='pixel-font text-[8px] tracking-wider uppercase'
@@ -172,7 +176,7 @@ const SiteExperiencePreview = () => {
                 className={`m-0 flex list-disc flex-col gap-1 pl-4 text-sm leading-6 ${detailBodyClass}`}
                 style={isDarkShell ? undefined : { color: gb.text }}
               >
-                {selectedCompany.keyContributions.map((item, index) => (
+                {keyContributions.map((item, index) => (
                   <li key={`${selectedCompany.id}_contribution_${index}`}>{item}</li>
                 ))}
               </ul>
@@ -192,13 +196,20 @@ const SiteExperiencePreview = () => {
                   <li key={project.id}>
                     <Link
                       to={`/projects/${project.slug}`}
-                      className={`group -mx-2 flex items-center gap-3 rounded-sm px-2 py-1.5 no-underline transition-colors ${isDarkShell ? 'hover:bg-white/5' : 'hover:bg-black/5'}`}
+                      className={`group -mx-2 flex items-center justify-between gap-3 rounded-sm px-2 py-1.5 no-underline transition-colors ${isDarkShell ? 'hover:bg-white/5' : 'hover:bg-black/5'}`}
                     >
                       <span
                         className={`text-sm font-medium underline-offset-4 group-hover:underline ${detailBodyClass}`}
                         style={isDarkShell ? undefined : { color: gb.text }}
                       >
                         {project.name}
+                      </span>
+                      <span
+                        aria-hidden='true'
+                        className='shrink-0 text-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                        style={{ color: gb.textDim }}
+                      >
+                        ↗
                       </span>
                     </Link>
                   </li>
