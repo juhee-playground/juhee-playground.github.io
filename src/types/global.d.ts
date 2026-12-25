@@ -300,6 +300,7 @@ declare global {
   interface ISubListProps {
     filters: TFilterSelected;
     info: IProjectData;
+    showDetailToggle?: boolean;
   }
 
   interface INavInfoItems {

@@ -114,7 +114,7 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
 
       <div className={cn(hideCompanyHeader ? 'mt-0' : isPrintMode ? 'mt-2' : 'mt-4')}>
         {companyProjects.map((project: IProjectData) => (
-          <SubListItem key={project.id} filters={filters} info={project} />
+          <SubListItem key={project.id} filters={filters} info={project} showDetailToggle={false} />
         ))}
       </div>
     </div>

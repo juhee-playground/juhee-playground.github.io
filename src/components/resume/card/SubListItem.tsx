@@ -137,7 +137,19 @@ const DetailBlock = ({ label, content, isPrintMode, isDark }: IDetailBlockProps)
   );
 };
 
-const SubListItem = ({ info }: ISubListProps) => {
+const ContributionText = ({ text }: { readonly text: string }) => {
+  const separatorIndex = text.indexOf(':');
+  if (separatorIndex <= 0) return <>{text}</>;
+
+  return (
+    <>
+      <b className='font-semibold'>{text.slice(0, separatorIndex)}</b>
+      {text.slice(separatorIndex)}
+    </>
+  );
+};
+
+const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
   const projectData = info;
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const readSection = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
@@ -278,7 +290,7 @@ const SubListItem = ({ info }: ISubListProps) => {
                     isPrintMode ? 'text-[#181717]' : isDark ? 'text-white/80' : 'text-[#181717]',
                   )}
                 >
-                  {item}
+                  <ContributionText text={item} />
                 </li>
               ))}
             </ul>
@@ -286,6 +298,11 @@ const SubListItem = ({ info }: ISubListProps) => {
         </div>
       )}
 
+      {isPrintMode ? (
+        <p className='my-1.5 text-xs leading-snug text-[#555]'>
+          {projectData.techStackOptions.map(stack => stack.name).join(', ')}
+        </p>
+      ) : (
       <ul className='flex flex-wrap gap-1.5 list-none my-2 p-0'>
         {projectData.techStackOptions.map((stack, index) => (
           <li key={`tech_stack_${projectData.id}_${stack.id}_${index}`}>
@@ -305,8 +322,9 @@ const SubListItem = ({ info }: ISubListProps) => {
           </li>
         ))}
       </ul>
+      )}
 
-      {!isPrintMode && foldedSections.length > 0 && (
+      {showDetailToggle && !isPrintMode && foldedSections.length > 0 && (
         <button
           type='button'
           aria-expanded={isDetailOpen}
@@ -322,7 +340,7 @@ const SubListItem = ({ info }: ISubListProps) => {
         </button>
       )}
 
-      {foldedSections.length > 0 && (
+      {showDetailToggle && foldedSections.length > 0 && (
         <div id={`project-detail-${projectData.id}`} className={cn(!showFolded && 'hidden')}>
           {foldedSections.map(section => (
             <DetailBlock
