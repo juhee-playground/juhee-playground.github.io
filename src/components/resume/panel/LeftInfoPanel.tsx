@@ -27,7 +27,7 @@ const LeftInfoPanel = () => {
         'flex shrink-0 flex-col items-center justify-start border-r',
         isPrintMode
           ? 'h-auto min-h-0 w-full flex-none border-r-0 px-0 py-0'
-          : 'min-h-screen flex-[0_0_30%] px-3 py-6 pb-[18px]',
+          : 'min-h-0 w-full flex-none border-r-0 border-b px-4 py-5 md:min-h-screen md:w-auto md:flex-[0_0_30%] md:border-r md:border-b-0 md:px-3 md:py-6 md:pb-[18px]',
         themeMode === 'light'
           ? 'bg-white text-[#181717] border-black/[0.07]'
           : 'bg-[#111111] text-white border-white/[0.07]',
@@ -57,7 +57,33 @@ const LeftInfoPanel = () => {
           {showPrintPhoto ? <PrintProfilePhoto className='mt-0.5' /> : null}
         </div>
       ) : (
-        <div className='flex w-full flex-col items-center gap-3'>
+        <>
+        <div className='flex w-full flex-col gap-4 md:hidden'>
+          <div>
+            <h1 className='m-0 text-[24px] font-semibold leading-none tracking-tight'>
+              <span style={{ color: pointColor.hex }}>Baek</span> Juhee
+            </h1>
+            <p
+              className={cn(
+                'm-0 mt-1.5 text-[12px] leading-none',
+                themeMode === 'light' ? 'text-[#666]' : 'text-white/60',
+              )}
+            >
+              Frontend Developer
+            </p>
+          </div>
+          {contactInfo && (
+            <div className='contact w-full'>
+              <ProfileInfoBox info={contactInfo} compact plain />
+            </div>
+          )}
+          <div className='grid grid-cols-2 gap-x-4 gap-y-3'>
+            {screenAsideInfos.map(info => (
+              <ProfileInfoBox key={info.title} info={info} compact />
+            ))}
+          </div>
+        </div>
+        <div className='hidden w-full flex-col items-center gap-3 md:flex'>
           <section className='my-1 flex w-[80%] flex-col justify-center'>
             <header
               className={cn(
@@ -100,6 +126,7 @@ const LeftInfoPanel = () => {
             ))}
           </section>
         </div>
+        </>
       )}
     </aside>
   );

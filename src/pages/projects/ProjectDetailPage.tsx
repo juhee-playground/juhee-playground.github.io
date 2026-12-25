@@ -144,51 +144,67 @@ interface IBrowseNavProps {
   readonly isDark: boolean;
 }
 
+const MOBILE_NAME_LIMIT = 8;
+
+const shortenProjectName = (name: string): string => {
+  const compact = name.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  if (compact.length <= MOBILE_NAME_LIMIT) return compact;
+  return `${compact.slice(0, MOBILE_NAME_LIMIT)}…`;
+};
+
 /** 상세 페이지 안에서 이전/다음 프로젝트로 이동 (Portfolio로 나가지 않음) */
-const ProjectBrowseNav = ({ previousProject, nextProject, isDark }: IBrowseNavProps) => (
-  <nav
-    aria-label='Project navigation'
-    className='flex items-center justify-between gap-3'
-  >
-    {previousProject ? (
-      <Link
-        to={`/projects/${previousProject.slug}`}
-        className={cn(
-          'min-w-0 flex-1 truncate text-sm no-underline transition-colors',
-          isDark ? 'text-white/50 hover:text-white/85' : 'text-black/45 hover:text-black/75',
-        )}
-      >
-        {previousProject.name}
-      </Link>
-    ) : (
-      <span className='flex-1' />
-    )}
+const ProjectBrowseNav = ({ previousProject, nextProject, isDark }: IBrowseNavProps) => {
+  const sideLinkClass = cn(
+    'flex min-w-0 flex-1 items-center gap-1 text-sm no-underline transition-colors',
+    isDark ? 'text-white/70 hover:text-white' : 'text-black/65 hover:text-black/90',
+  );
 
-    <Link
-      to='/projects'
-      className={cn(
-        'shrink-0 text-xs font-medium transition-colors',
-        isDark ? 'text-white/40 hover:text-white/70' : 'text-black/35 hover:text-black/60',
-      )}
+  return (
+    <nav
+      aria-label='Project navigation'
+      className='flex items-center justify-between gap-2 sm:gap-3'
     >
-      All Projects
-    </Link>
+      {previousProject ? (
+        <Link
+          to={`/projects/${previousProject.slug}`}
+          aria-label={`이전 프로젝트: ${previousProject.name}`}
+          className={sideLinkClass}
+        >
+          <span aria-hidden='true' className='shrink-0'>←</span>
+          <span className='truncate md:hidden'>{shortenProjectName(previousProject.name)}</span>
+          <span className='hidden truncate md:inline'>{previousProject.name}</span>
+        </Link>
+      ) : (
+        <span className='flex-1' />
+      )}
 
-    {nextProject ? (
       <Link
-        to={`/projects/${nextProject.slug}`}
+        to='/projects'
         className={cn(
-          'min-w-0 flex-1 truncate text-right text-sm no-underline transition-colors',
-          isDark ? 'text-white/50 hover:text-white/85' : 'text-black/45 hover:text-black/75',
+          'shrink-0 text-xs font-medium transition-colors',
+          isDark ? 'text-white/60 hover:text-white/90' : 'text-black/55 hover:text-black/80',
         )}
       >
-        {nextProject.name}
+        <span className='md:hidden'>목록</span>
+        <span className='hidden md:inline'>All Projects</span>
       </Link>
-    ) : (
-      <span className='flex-1' />
-    )}
-  </nav>
-);
+
+      {nextProject ? (
+        <Link
+          to={`/projects/${nextProject.slug}`}
+          aria-label={`다음 프로젝트: ${nextProject.name}`}
+          className={cn(sideLinkClass, 'justify-end text-right')}
+        >
+          <span className='truncate md:hidden'>{shortenProjectName(nextProject.name)}</span>
+          <span className='hidden truncate md:inline'>{nextProject.name}</span>
+          <span aria-hidden='true' className='shrink-0'>→</span>
+        </Link>
+      ) : (
+        <span className='flex-1' />
+      )}
+    </nav>
+  );
+};
 
 interface IContributionCardsProps {
   readonly items: readonly string[];

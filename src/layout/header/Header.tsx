@@ -158,13 +158,22 @@ export default function DenseAppBar() {
           shellStyle === 'light' ? 'text-[#48515f]' : 'text-white',
         )}
       >
-        <div className='flex min-w-0 items-center gap-3'>
-          <span className='pixel-font text-body-3xs tracking-wider'>JUHEE-OS</span>
+        <div className='flex min-w-0 items-center gap-2 sm:gap-3'>
+          <span className='pixel-font hidden whitespace-nowrap text-body-3xs tracking-wider sm:inline'>JUHEE-OS</span>
           <HeaderNav pathname={pathname} accentColor={pointColor.hex} />
         </div>
 
         <div className='flex shrink-0 items-center gap-1 sm:gap-2'>
-          <div className='flex gap-1'>
+          <button
+            type='button'
+            aria-label={shellStyle === 'pocket' ? '라이트 테마로 전환' : '포켓 테마로 전환'}
+            onClick={() => setShellStyle(shellStyle === 'pocket' ? 'light' : 'pocket')}
+            className='pixel-font rounded-[3px] border-2 bg-white px-1.5 py-1 text-[7px] text-[#48515f] sm:hidden'
+            style={{ borderColor: '#fff' }}
+          >
+            {shellStyle === 'pocket' ? 'POCKET' : 'LIGHT'}
+          </button>
+          <div className='hidden gap-1 sm:flex'>
             {VISIBLE_SHELL_BUTTONS.map(({ key, label }) => {
               const active = shellStyle === key;
               return (
