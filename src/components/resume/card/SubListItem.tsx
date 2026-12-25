@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { alpha, useTheme } from '@mui/material/styles';
+import Tooltip from '@mui/material/Tooltip';
 
+import { CONTRIBUTION_CRITERIA } from '@/constants/contribution';
 import { NOTION_COLOR_SET } from '@/constants/notion';
 import usePrintMode from '@/hooks/usePrintMode';
 import { useSettings } from '@/stores/useSettings';
@@ -11,6 +14,7 @@ import {
   formatResumeProjectName,
   formatResumeProjectPeriod,
   formatResumeTeam,
+  isSoloResumeTeam,
 } from '@/utils/resumeDisplay';
 
 const KEYWORD_TEXT_ALPHA = {
@@ -82,6 +86,39 @@ const FOLDED_SECTIONS = [
   { key: 'problem', label: 'Problem' },
   { key: 'impact', label: 'Impact' },
 ] as const;
+
+const readContributionCriteria = (contribution: IContribution | null) =>
+  CONTRIBUTION_CRITERIA.map(item => ({
+    key: item.key,
+    label: item.label,
+    content: contribution?.criteria[item.key].trim() ?? '',
+  })).filter(item => item.content);
+
+const ContributionBreakdown = ({ contribution }: { readonly contribution: IContribution | null }) => (
+  <div className='flex max-w-72 flex-col gap-2 py-1'>
+    <p className='m-0 text-[11px] leading-snug opacity-80'>아래 4가지 관점을 종합해 산정한 기여도입니다.</p>
+    {CONTRIBUTION_CRITERIA.map(item => {
+      const score = contribution?.scores[item.key] ?? null;
+      return (
+        <div key={item.key} className='flex flex-col gap-0.5'>
+          <div className='flex items-center justify-between gap-3 text-xs font-semibold'>
+            <span>{item.label}</span>
+            <span className='tabular-nums'>{score === null ? '-' : score}</span>
+          </div>
+          {score !== null && (
+            <span className='block h-1 w-full overflow-hidden rounded-full bg-white/20'>
+              <span
+                className='block h-full rounded-full bg-white/80'
+                style={{ width: `${Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, score))}%` }}
+              />
+            </span>
+          )}
+          <span className='text-[11px] leading-snug opacity-70'>{item.description}</span>
+        </div>
+      );
+    })}
+  </div>
+);
 
 const CONTRIBUTION_BULLET = /^[-•*]\s+|^\d+[.)]\s+/;
 
@@ -162,7 +199,8 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
   const foldedSections = readSections(FOLDED_SECTIONS);
 
   const { isPrintMode } = usePrintMode();
-  const { pointColor } = useSettings();
+  const { pointColor, showContribution } = useSettings();
+  const [isCriteriaOpen, setIsCriteriaOpen] = useState(false);
   const isDark = useTheme().palette.mode === 'dark';
   const periodLabel = formatResumeProjectPeriod(projectData.period);
   const projectName = formatResumeProjectName(projectData);
@@ -173,6 +211,10 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
       ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, projectData.participationRate))
       : null;
   const teamComposition = formatResumeTeam(projectData.numberOfParticipants);
+  const isSoloProject = isSoloResumeTeam(projectData.numberOfParticipants);
+  const isContributionVisible = showContribution && !isSoloProject;
+  const criteriaItems = readContributionCriteria(projectData.contribution);
+  const hasCriteria = criteriaItems.length > 0;
 
   return (
     <section className={cn('print-keep pb-0.5', isPrintMode ? 'my-2' : 'my-3')} key={`project__${projectData.id}`}>
@@ -203,12 +245,16 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
           {periodLabel && <span className='m-0 tabular-nums leading-snug'>{periodLabel}</span>}
           {periodLabel && teamComposition && <span className='m-0 leading-snug'>·</span>}
           {teamComposition && <span className='m-0 leading-snug'>{teamComposition}</span>}
-          {participationRate !== null && (
+          {isContributionVisible && participationRate !== null && (
             <>
               <span className='m-0 leading-snug'>· 기여도</span>
-              {isPrintMode ? (
-                <span className='m-0 font-semibold leading-snug'>{participationRate}%</span>
-              ) : (
+              {!isPrintMode && (
+                <Tooltip
+                  arrow
+                  placement='bottom-start'
+                  title={<ContributionBreakdown contribution={projectData.contribution} />}
+                >
+                <span className='inline-flex cursor-help items-center gap-1.5'>
                 <span
                   role='progressbar'
                   aria-valuenow={participationRate}
@@ -225,10 +271,58 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
                     style={{ width: `${participationRate}%` }}
                   />
                 </span>
+                <span className='m-0 font-semibold tabular-nums leading-snug'>{participationRate}%</span>
+                </span>
+                </Tooltip>
+              )}
+              {isPrintMode && (
+                <span className='m-0 font-semibold tabular-nums leading-snug'>{participationRate}%</span>
+              )}
+              {hasCriteria && !isPrintMode && (
+                <button
+                  type='button'
+                  aria-label='기여도 상세'
+                  aria-expanded={isCriteriaOpen}
+                  aria-controls={`contribution-${projectData.id}`}
+                  onClick={() => setIsCriteriaOpen(open => !open)}
+                  className={cn(
+                    'inline-flex cursor-pointer items-center border-0 bg-transparent p-0',
+                    isCriteriaOpen
+                      ? isDark
+                        ? 'text-white/85'
+                        : 'text-black/75'
+                      : isDark
+                        ? 'text-white/45 hover:text-white/75'
+                        : 'text-black/40 hover:text-black/70',
+                  )}
+                >
+                  <InfoOutlinedIcon sx={{ fontSize: 15 }} />
+                </button>
               )}
             </>
           )}
         </p>
+
+        {isContributionVisible && hasCriteria && (isPrintMode || isCriteriaOpen) && (
+          <dl
+            id={`contribution-${projectData.id}`}
+            className={cn(
+              'm-0 mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md px-3 py-2',
+              isPrintMode
+                ? 'border border-[#e6e6e6] text-[#333]'
+                : isDark
+                  ? 'bg-white/5 text-white/75'
+                  : 'bg-black/3 text-black/70',
+            )}
+          >
+            {criteriaItems.map(item => (
+              <div key={item.key} className='contents'>
+                <dt className='m-0 whitespace-nowrap text-xs font-semibold leading-relaxed'>{item.label}</dt>
+                <dd className='m-0 whitespace-pre-line text-xs leading-relaxed'>{item.content}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
 
       {projectUrl && (

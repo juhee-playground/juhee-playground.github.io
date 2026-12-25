@@ -36,9 +36,10 @@ const countParticipants = (value: number | string): number | null => {
   return null;
 };
 
+export const isSoloResumeTeam = (value: number | string): boolean => countParticipants(value) === 1;
+
 export const formatResumeTeam = (value: number | string): string => {
-  const count = countParticipants(value);
-  if (count === 1) return '단독 개발';
+  if (isSoloResumeTeam(value)) return '단독 개발';
   return formatTeamComposition(value, true);
 };
 
