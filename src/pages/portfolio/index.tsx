@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 
-import { motion } from 'framer-motion';
-
+import { DevelopmentStatsSection } from '@/components/portfolio/DevelopmentStatsSection';
 import { FeaturedProjectShowcase } from '@/components/portfolio/FeaturedProjectShowcase';
 import SiteContact from '@/components/portfolio/SiteContact';
 import SiteExperiencePreview from '@/components/portfolio/SiteExperiencePreview';
@@ -9,11 +8,10 @@ import SiteHero from '@/components/portfolio/SiteHero';
 import SiteOverview from '@/components/portfolio/SiteOverview';
 import SiteSection from '@/components/portfolio/SiteSection';
 import SiteSideNav from '@/components/portfolio/SiteSideNav';
-import { getDevelopmentStats } from '@/constants/developmentStats';
 import COMPANY_DATA from '@/data/DB_company.json';
 import PROJECT_DATA from '@/data/DB_project.json';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
-import useProjectsQuery, { useFeaturedProjectsQuery } from '@/hooks/queries/useProjectsQuery';
+import { useFeaturedProjectsQuery } from '@/hooks/queries/useProjectsQuery';
 import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { useSettings } from '@/stores/useSettings';
 import { getFeaturedProjects } from '@/utils/getFeaturedProjects';
@@ -23,18 +21,17 @@ const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(c => parseCompanyD
 const DB_PROJECT = (PROJECT_DATA as IProjectProperties[]).map(p => parseProjectData(p));
 const DB_FEATURED_PROJECTS = getFeaturedProjects(DB_PROJECT);
 
-const STATS_CARD_STAGGER = 0.07;
+/** 나중에 다시 켤 때 true로 바꾼다. */
+const SHOW_DEVELOPMENT_STATS = false;
 
 const PortfolioPage = () => {
   const { toggleContactVisible } = useSettings();
   const { gb } = usePortfolioTheme();
   const companyQuery = useCompaniesQuery();
   const featuredQuery = useFeaturedProjectsQuery();
-  const projectQuery = useProjectsQuery();
 
   const featuredProjects = featuredQuery.data ?? DB_FEATURED_PROJECTS;
   const allCompanies = companyQuery.data ?? DB_COMPANY;
-  const stats = getDevelopmentStats(projectQuery.data ?? DB_PROJECT, allCompanies);
   const companyNameById = Object.fromEntries(
     allCompanies.map(company => [company.id, company.name]),
   );
@@ -76,30 +73,7 @@ const PortfolioPage = () => {
           <SiteExperiencePreview />
         </SiteSection>
 
-        <SiteSection id='stats' title='Development Stats'>
-          <div className='grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4'>
-            {stats.map(({ value, label, description }, index) => (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, scale: 0.92 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.4, delay: index * STATS_CARD_STAGGER }}
-                className='flex flex-col items-center gap-1.5 text-center'
-              >
-                <span className='pixel-font text-2xl' style={{ color: gb.accentText }}>
-                  {value}
-                </span>
-                <span className='text-avatar font-medium' style={{ color: gb.textDim }}>
-                  {label}
-                </span>
-                <span className='text-xs leading-relaxed' style={{ color: gb.textDim }}>
-                  {description}
-                </span>
-              </motion.div>
-            ))}
-          </div>
-        </SiteSection>
+        {SHOW_DEVELOPMENT_STATS && <DevelopmentStatsSection />}
 
         <SiteSection id='contact' title='Contact' onTitleClick={toggleContactVisible}>
           <SiteContact />
@@ -129,7 +103,7 @@ const PortfolioPage = () => {
 
         <div className='flex items-center justify-between text-xs'>
           <span style={{ color: gb.textDim }}>
-            © 2025 BAEK JU HEE · Built with React + TypeScript
+            © 2026 BAEK JU HEE · Built with React + TypeScript
           </span>
           <Link to='/' title='GameBoy ver.' className='text-base transition-transform hover:scale-110'>
             🎮

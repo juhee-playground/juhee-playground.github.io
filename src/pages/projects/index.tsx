@@ -502,10 +502,10 @@ const ProjectsPage = () => {
       <footer
         className={cn(
           'text-center py-8 text-xs border-t',
-          isDark ? 'border-white/10 text-white/30' : 'border-black/10 text-black/30',
+          isDark ? 'border-white/10 text-white/60' : 'border-black/10 text-black/60',
         )}
       >
-        © 2025 BAEK JU HEE
+        © 2026 BAEK JU HEE
       </footer>
     </div>
   );

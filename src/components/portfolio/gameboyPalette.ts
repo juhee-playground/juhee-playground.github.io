@@ -42,7 +42,7 @@ const BASE_DMG: TShellBase = {
   border: '#b4b3a4',
   borderStrong: '#6a695e',
   text: '#2b2b28',
-  textDim: '#4f4e46',
+  textDim: '#3a3934',
 };
 
 const BASE_LIGHT: TShellBase = {
@@ -52,7 +52,7 @@ const BASE_LIGHT: TShellBase = {
   border: '#e4e7ee',
   borderStrong: '#c8ced8',
   text: '#1a1d24',
-  textDim: '#5c6472',
+  textDim: '#3f4654',
 };
 
 const BASE_POCKET: TShellBase = {
@@ -62,7 +62,7 @@ const BASE_POCKET: TShellBase = {
   border: '#333c48',
   borderStrong: '#48515f',
   text: '#e6e9ef',
-  textDim: '#8b95a5',
+  textDim: '#b0b8c4',
 };
 
 const BASE_BY_SHELL: Record<TShellStyle, TShellBase> = {
