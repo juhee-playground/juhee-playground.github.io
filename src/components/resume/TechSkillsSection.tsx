@@ -1,3 +1,5 @@
+import { useTheme } from '@mui/material/styles';
+
 import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
 import TECH_SKILLS from '@/data/DB_techSkills.json';
 import usePrintMode from '@/hooks/usePrintMode';
@@ -13,6 +15,7 @@ const skillGroups = TECH_SKILLS as readonly TTechSkillGroup[];
 
 const TechSkillsSection = () => {
   const { isPrintMode } = usePrintMode();
+  const isDark = useTheme().palette.mode === 'dark';
 
   return (
     <section className={cn('print-keep', isPrintMode ? 'mt-3 px-1 pb-1 pt-2' : 'mt-2 p-2')}>
@@ -30,8 +33,9 @@ const TechSkillsSection = () => {
           <div key={group.category} className='min-w-0'>
             <h3
               className={cn(
-                'm-0 font-semibold text-[#181717]',
-                isPrintMode ? 'mb-0.5 text-[11px]' : 'mb-1 text-sm',
+                'm-0 font-semibold',
+                isPrintMode ? 'mb-0.5 text-[11px] text-[#181717]' : 'mb-1 text-sm',
+                !isPrintMode && (isDark ? 'text-white/90' : 'text-[#181717]'),
               )}
             >
               {group.category}
@@ -44,13 +48,16 @@ const TechSkillsSection = () => {
             >
               <li
                 className={cn(
-                  'leading-snug text-[#444]',
-                  isPrintMode ? 'text-[10px]' : 'text-xs',
+                  'leading-snug',
+                  isPrintMode ? 'text-[10px] text-[#444]' : 'text-xs',
+                  !isPrintMode && (isDark ? 'text-white/75' : 'text-[#444]'),
                 )}
               >
                 {group.primary.length > 0 && (
                   <>
-                    <span className='font-bold'>{group.primary.join(', ')}</span>
+                    <span className={cn('font-bold', !isPrintMode && isDark && 'text-white/90')}>
+                      {group.primary.join(', ')}
+                    </span>
                     {group.secondary.length > 0 && ', '}
                   </>
                 )}

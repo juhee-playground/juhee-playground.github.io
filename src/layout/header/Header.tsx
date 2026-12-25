@@ -36,6 +36,10 @@ const SHELL_BUTTONS: readonly { key: TShellStyle; label: string }[] = [
   { key: 'pocket', label: 'POCKET' },
 ];
 
+/** 버튼 노출에서만 제외한다. DMG 테마 코드와 설정 값은 유지. */
+const HIDDEN_SHELL_STYLES: readonly TShellStyle[] = ['dmg'];
+const VISIBLE_SHELL_BUTTONS = SHELL_BUTTONS.filter(({ key }) => !HIDDEN_SHELL_STYLES.includes(key));
+
 const getHudBackground = (shellStyle: TShellStyle) => {
   if (shellStyle === 'pocket') return 'bg-[#48515f]';
   if (shellStyle === 'light') return 'bg-[#c8ced8]';
@@ -161,7 +165,7 @@ export default function DenseAppBar() {
 
         <div className='flex shrink-0 items-center gap-1 sm:gap-2'>
           <div className='flex gap-1'>
-            {SHELL_BUTTONS.map(({ key, label }) => {
+            {VISIBLE_SHELL_BUTTONS.map(({ key, label }) => {
               const active = shellStyle === key;
               return (
                 <button
