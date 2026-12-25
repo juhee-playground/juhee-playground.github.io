@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 
 import { useAnalyticsPageView } from '@/hooks/useAnalyticsPageView';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import Header from '@/layout/header/Header';
 import Layout from '@/layout/Layout';
 import Router from '@/router';
@@ -13,6 +14,7 @@ import 'react-toastify/dist/ReactToastify.css';
 export default function RouterProvider() {
   const location = useLocation();
   const pathname = normalizePathname(location.pathname);
+  useDocumentTitle();
   useAnalyticsPageView();
 
   const isLandingPage = pathname === '/';
