@@ -46,7 +46,7 @@ export const useSettings = create<ISettingsStore>(set => ({
   isPrintMode: false,
   pointColor: defaultColor,
   showSideProjects: false,
-  isContactVisible: false,
+  isContactVisible: true,
   showPrintPhoto: false,
   showContribution: false,
 
