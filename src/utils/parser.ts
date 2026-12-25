@@ -97,6 +97,13 @@ export const parseCompanyData = (
 };
 const asPlainString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
+const readScore = (notionValue: INotionNumber | undefined, rawValue: unknown): number | null =>
+  typeof notionValue?.number === 'number'
+    ? notionValue.number
+    : typeof rawValue === 'number'
+      ? rawValue
+      : null;
+
 export const parseProjectData = (info: IProjectProperties) => {
   const raw = info as unknown as Record<string, unknown>;
   const date = info.period?.date;
@@ -140,6 +147,40 @@ export const parseProjectData = (info: IProjectProperties) => {
       color: 'default',
     });
   });
+
+  const participationRate =
+    typeof info.participationRate?.number === 'number'
+      ? info.participationRate.number
+      : typeof raw.participationRate === 'number'
+        ? raw.participationRate
+        : null;
+  const contribution: IContribution | null =
+    participationRate === null
+      ? null
+      : {
+          percentage: participationRate,
+          criteria: {
+            decisionMaking: firstFilled(
+              getRichTextValue(info.contributionDecisionMaking),
+              raw.contributionDecisionMaking,
+            ),
+            implementation: firstFilled(
+              getRichTextValue(info.contributionImplementation),
+              raw.contributionImplementation,
+            ),
+            ownership: firstFilled(getRichTextValue(info.contributionOwnership), raw.contributionOwnership),
+            participation: firstFilled(
+              getRichTextValue(info.contributionParticipation),
+              raw.contributionParticipation,
+            ),
+          },
+          scores: {
+            decisionMaking: readScore(info.contributionDecisionMakingScore, raw.contributionDecisionMakingScore),
+            implementation: readScore(info.contributionImplementationScore, raw.contributionImplementationScore),
+            ownership: readScore(info.contributionOwnershipScore, raw.contributionOwnershipScore),
+            participation: readScore(info.contributionParticipationScore, raw.contributionParticipationScore),
+          },
+        };
 
   const techStackOptions = Array.from(techStackOptionMap.values());
   const mergedTechStack = [...new Set(techStackOptions.map(select => select.name))];
@@ -199,12 +240,8 @@ export const parseProjectData = (info: IProjectProperties) => {
     tobe: Array.isArray(info.tobe?.rich_text) ? info.tobe.rich_text : [],
     experience: Array.isArray(info.experience?.rich_text) ? info.experience.rich_text : [],
     numberOfParticipants: participantCount,
-    participationRate:
-      typeof info.participationRate?.number === 'number'
-        ? info.participationRate.number
-        : typeof raw.participationRate === 'number'
-          ? raw.participationRate
-          : null,
+    participationRate,
+    contribution,
     url: firstFilled(info.url?.url, raw.url),
   };
 };

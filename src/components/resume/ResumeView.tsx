@@ -10,7 +10,9 @@ import LeftSection from '@/components/resume/panel/LeftInfoPanel';
 import ProfileInfoBox from '@/components/resume/panel/ProfileInfoBox';
 import SideProjectSection from '@/components/resume/SideProjectSection';
 import TechSkillsSection from '@/components/resume/TechSkillsSection';
+import { CONTRIBUTION_CRITERIA } from '@/constants/contribution';
 import ProfileInfo from '@/data/DB_profileInfo.json';
+import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
 
 const PRINT_FOOTER_TITLES = ['EDUCATION', 'CERTIFICATION'] as const;
@@ -88,6 +90,7 @@ const ResumeView = ({
 }: IResumeViewProps) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const { showContribution, toggleContribution } = useSettings();
 
   return (
     <>
@@ -209,6 +212,22 @@ const ResumeView = ({
                 <span className='mx-1.5 opacity-40'>·</span>
                 projectType {selectedProjectTypes?.length ?? 0}
               </p>
+              <button
+                type='button'
+                aria-pressed={showContribution}
+                onClick={toggleContribution}
+                className={cn(
+                  'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                  showContribution
+                    ? 'border-transparent text-[#111]'
+                    : isDark
+                      ? 'border-white/15 text-white/45'
+                      : 'border-black/12 text-black/40',
+                )}
+                style={showContribution ? { backgroundColor: pointColorHex } : undefined}
+              >
+                기여도
+              </button>
               <div
                 role='group'
                 aria-label='정렬방법'
@@ -238,6 +257,28 @@ const ResumeView = ({
               </div>
             </div>
           </div>
+          {showContribution && (
+            <div
+              className={cn(
+                'mb-2 rounded-md px-3 py-2.5 text-xs',
+                isDark ? 'bg-white/5 text-white/70' : 'bg-black/3 text-black/65',
+              )}
+            >
+              <p className='m-0 mb-1.5 font-semibold'>
+                기여도는 프로젝트 전체에서 맡은 역할과 책임의 비중을 아래 4가지 관점으로 종합 평가한 값입니다.
+              </p>
+              <dl className='m-0 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2'>
+                {CONTRIBUTION_CRITERIA.map((item, index) => (
+                  <div key={item.key} className='flex flex-col'>
+                    <dt className='m-0 font-semibold'>
+                      {index + 1}. {item.label}
+                    </dt>
+                    <dd className='m-0 leading-relaxed'>{item.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </section>
 
         <PointStackCard />
