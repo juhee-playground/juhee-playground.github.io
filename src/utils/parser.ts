@@ -97,6 +97,28 @@ export const parseCompanyData = (
     participationHistory: readParticipationHistory(info.participationHistory),
   };
 };
+const RESUME_DISPLAY_LEVELS: readonly TResumeDisplayLevel[] = ['primary', 'standard', 'compact'];
+
+const isResumeDisplayLevel = (value: string): value is TResumeDisplayLevel =>
+  (RESUME_DISPLAY_LEVELS as readonly string[]).includes(value);
+
+export const parseResumeDisplayLevel = (field: unknown): TResumeDisplayLevel => {
+  const source = typeof field === 'object' && field !== null ? (field as Record<string, unknown>) : {};
+  const select = source.select as { name?: unknown } | null | undefined;
+  const multiSelect = Array.isArray(source.multi_select) ? (source.multi_select as { name?: unknown }[]) : [];
+  const richText = Array.isArray(source.rich_text) ? (source.rich_text as { plain_text?: unknown }[]) : [];
+  const value = [
+    typeof field === 'string' ? field : '',
+    typeof select?.name === 'string' ? select.name : '',
+    typeof multiSelect[0]?.name === 'string' ? multiSelect[0].name : '',
+    richText.map(item => (typeof item.plain_text === 'string' ? item.plain_text : '')).join(''),
+  ]
+    .map(text => text.trim().toLowerCase())
+    .find(Boolean);
+
+  return value && isResumeDisplayLevel(value) ? value : 'primary';
+};
+
 const asPlainString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 export const parseProjectData = (info: IProjectProperties) => {
@@ -207,6 +229,7 @@ export const parseProjectData = (info: IProjectProperties) => {
         : typeof raw.resumeOrder === 'number'
           ? raw.resumeOrder
           : null,
+    resumeDisplayLevel: parseResumeDisplayLevel(info.resumeDisplayLevel ?? raw.resumeDisplayLevel),
     asls: Array.isArray(info.asls?.rich_text) ? info.asls.rich_text : [],
     challenge: Array.isArray(info.challenge?.rich_text) ? info.challenge.rich_text : [],
     tobe: Array.isArray(info.tobe?.rich_text) ? info.tobe.rich_text : [],

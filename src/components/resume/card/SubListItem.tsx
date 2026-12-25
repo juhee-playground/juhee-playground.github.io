@@ -41,6 +41,7 @@ const KEYWORD_BORDER_ALPHA = {
 
 const PARTICIPATION_RATE_MAX = 100;
 const PARTICIPATION_RATE_MIN = 0;
+const STANDARD_CONTRIBUTION_LIMIT = 3;
 const ABSOLUTE_URL = /^https?:\/\//i;
 
 const toExternalHref = (url: string): string => (ABSOLUTE_URL.test(url) ? url : `https://${url}`);
@@ -209,24 +210,31 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
     typeof rawRate === 'number' ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, rawRate)) : null;
   const teamComposition = formatResumeTeam(projectData.numberOfParticipants);
   const isSoloProject = isSoloResumeTeam(projectData.numberOfParticipants);
-  const isContributionVisible = showContribution && !isSoloProject;
+  const isContributionVisible =
+    showContribution && !isSoloProject && projectData.resumeDisplayLevel !== 'compact';
   const scoreItems = readContributionScores(projectData.contribution);
+  const displayLevel = projectData.resumeDisplayLevel;
+  const isCompact = displayLevel === 'compact';
+  const visibleItems =
+    displayLevel === 'standard' ? contributionItems.slice(0, STANDARD_CONTRIBUTION_LIMIT) : contributionItems;
+  const compactDescription = readSection(projectData.summary) || contributionItems[0] || '';
+  const showTeam = displayLevel === 'primary';
+  const titleSize = isPrintMode ? 'text-sm' : 'text-base';
+  const sectionSpacing = isCompact ? (isPrintMode ? 'my-1' : 'my-2') : isPrintMode ? 'my-2' : 'my-3';
+  const techStackText = projectData.techStackOptions.map(stack => stack.name).join(', ');
 
   return (
-    <section className={cn('print-keep pb-0.5', isPrintMode ? 'my-2' : 'my-3')} key={`project__${projectData.id}`}>
+    <section className={cn('print-keep pb-0.5', sectionSpacing)} key={`project__${projectData.id}`}>
       <div className='my-1 flex w-full flex-col gap-1'>
         {projectData.slug && !isPrintMode ? (
           <Link
             to={`/projects/${projectData.slug}`}
-            className={cn(
-              'm-0 min-w-0 font-semibold leading-snug hover:underline',
-              isPrintMode ? 'text-sm' : 'text-base',
-            )}
+            className={cn('m-0 min-w-0 font-semibold leading-snug hover:underline', titleSize)}
           >
             {projectName}
           </Link>
         ) : (
-          <h4 className={cn('m-0 min-w-0 font-semibold leading-snug', isPrintMode ? 'text-sm' : 'text-base')}>
+          <h4 className={cn('m-0 min-w-0 font-semibold leading-snug', titleSize)}>
             {projectName}
           </h4>
         )}
@@ -234,13 +242,14 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
         <p
           className={cn(
             'm-0 flex flex-wrap items-center gap-x-1.5 gap-y-1',
-            isPrintMode ? 'text-xs text-[#555]' : 'text-sm',
+            isPrintMode ? 'text-xs' : 'text-sm',
+            isPrintMode && 'text-[#555]',
             !isPrintMode && (isDark ? 'text-white/60' : 'text-black/60'),
           )}
         >
           {periodLabel && <span className='m-0 tabular-nums leading-snug'>{periodLabel}</span>}
-          {periodLabel && teamComposition && <span className='m-0 leading-snug'>·</span>}
-          {teamComposition && <span className='m-0 leading-snug'>{teamComposition}</span>}
+          {periodLabel && showTeam && teamComposition && <span className='m-0 leading-snug'>·</span>}
+          {showTeam && teamComposition && <span className='m-0 leading-snug'>{teamComposition}</span>}
           {isContributionVisible && participationRate !== null && (
             <>
               <span className='m-0 leading-snug'>· 기여도</span>
@@ -299,7 +308,7 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
         </a>
       )}
 
-      {!isPrintMode && (projectData.keywords ?? []).length > 0 && (
+      {!isPrintMode && !isCompact && (projectData.keywords ?? []).length > 0 && (
         <ul className='my-2 flex list-none flex-wrap gap-1.5 p-0'>
           {projectData.keywords.map(keyword => {
             const tone = readKeywordTone(keyword.color, isDark, isPrintMode);
@@ -322,7 +331,18 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
         </ul>
       )}
 
-      {contributionItems.length > 0 && (
+      {isCompact && compactDescription && (
+        <p
+          className={cn(
+            'my-1.5 text-sm leading-relaxed',
+            isPrintMode ? 'text-[#181717]' : isDark ? 'text-white/80' : 'text-[#181717]',
+          )}
+        >
+          <ContributionText text={compactDescription} />
+        </p>
+      )}
+
+      {!isCompact && visibleItems.length > 0 && (
         <div
           className={cn(
             'my-2 flex gap-3 rounded-md px-3 py-2.5',
@@ -336,7 +356,7 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
           />
           <div className='flex min-w-0 flex-col gap-1'>
             <ul className='m-0 flex list-disc flex-col gap-0.5 pl-4'>
-              {contributionItems.map(item => (
+              {visibleItems.map(item => (
                 <li
                   key={`${projectData.id}_${item}`}
                   className={cn(
@@ -352,9 +372,15 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
         </div>
       )}
 
-      {isPrintMode ? (
-        <p className='my-1.5 text-xs leading-snug text-[#555]'>
-          {projectData.techStackOptions.map(stack => stack.name).join(', ')}
+      {isPrintMode || isCompact ? (
+        <p
+          className={cn(
+            'text-xs leading-snug',
+            'my-1.5',
+            isPrintMode ? 'text-[#555]' : isDark ? 'text-white/55' : 'text-black/55',
+          )}
+        >
+          {techStackText}
         </p>
       ) : (
       <ul className='flex flex-wrap gap-1.5 list-none my-2 p-0'>

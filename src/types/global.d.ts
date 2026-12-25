@@ -78,6 +78,7 @@ declare global {
     isFeatured?: INotionCheckbox;
     featuredOrder?: INotionNumber;
     resumeOrder?: INotionNumber;
+    resumeDisplayLevel?: INotionMultiSelect | INotionSelect | INotionText;
     name: INotionTitleName;
   }
 
@@ -86,6 +87,8 @@ declare global {
     type: 'checkbox';
     checkbox: boolean;
   }
+
+  type TResumeDisplayLevel = 'primary' | 'standard' | 'compact';
 
   type TParticipationHistory = {
     readonly type: string;
@@ -281,6 +284,7 @@ declare global {
     isFeatured: boolean;
     featuredOrder: number | null;
     resumeOrder: number | null;
+    resumeDisplayLevel: TResumeDisplayLevel;
     asls: IRichText[];
     challenge: IRichText[];
     tobe: IRichText[];
