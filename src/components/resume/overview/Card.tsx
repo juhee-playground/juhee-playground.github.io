@@ -126,7 +126,7 @@ const PointStackCard = () => {
   return (
     <div className={cn('print-keep', isPrint ? 'mb-1 mt-2 px-0 pb-1 pt-1' : 'p-3')}>
       <ResumeSectionHeading
-        label='OVERVIEW'
+        label='SUMMARY'
         iconClass='pixel-icon-overview'
         trailing={editTrailing}
         className={isPrint ? 'mb-1.5' : undefined}
@@ -185,23 +185,24 @@ const PointStackCard = () => {
           <div className={cn('flex flex-col px-1', isPrint ? 'mb-2 gap-1' : 'mb-3 gap-2')}>
             <p
               className={cn(
-                'm-0 font-bold',
-                isPrint ? 'text-sm' : 'text-2xl',
+                'm-0 break-keep font-semibold leading-snug',
+                isPrint ? 'text-sm' : 'text-lg',
                 isDark ? 'text-white' : 'text-[#181717]',
               )}
-              style={!isPrint ? { color: pointColor.hex } : undefined}
             >
               {display.title}
             </p>
-            <p
-              className={cn(
-                textClass,
-                'whitespace-pre-line',
-                isPrint ? 'font-normal' : 'text-lg font-medium',
-              )}
-            >
-              {display.summary}
-            </p>
+            {display.summary && (
+              <p
+                className={cn(
+                  textClass,
+                  'whitespace-pre-line',
+                  isPrint ? 'font-normal' : 'text-base font-medium',
+                )}
+              >
+                {display.summary}
+              </p>
+            )}
           </div>
 
           <ul className={cn('m-0 flex list-disc flex-col p-0 pl-4', isPrint ? 'gap-0.5' : 'gap-1')}>

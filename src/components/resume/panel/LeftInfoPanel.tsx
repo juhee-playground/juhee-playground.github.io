@@ -9,7 +9,10 @@ import { PrintProfilePhoto } from './PrintProfilePhoto';
 import ProfileInfoBox from './ProfileInfoBox';
 
 const contactInfo = ProfileInfo.find(item => item.title === 'CONTACT');
-const screenAsideInfos = ProfileInfo.filter(item => item.title !== 'CONTACT');
+const MAIN_SECTION_TITLES = ['CONTACT', 'EDUCATION', 'CERTIFICATION'] as const;
+const screenAsideInfos = ProfileInfo.filter(
+  item => !MAIN_SECTION_TITLES.some(title => title === item.title),
+);
 
 const LeftInfoPanel = () => {
   const { mode, isPrintMode } = usePrintMode();
