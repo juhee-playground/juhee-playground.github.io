@@ -4128,7 +4128,7 @@
     "participationRate": {
       "id": "%60Ybl",
       "type": "number",
-      "number": 70
+      "number": 75
     },
     "featuredOrder": {
       "id": "ban%7C",
@@ -4526,7 +4526,29 @@
         }
       ]
     },
-    "id": "40b7a4e7-c64c-81bf-9bf9-dcd6bd783ee1"
+    "id": "40b7a4e7-c64c-81bf-9bf9-dcd6bd783ee1",
+    "contribution": {
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "{\"decisionMaking\": 60, \"implementation\": 70, \"ownership\": 80, \"participation\": 90}",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "{\"decisionMaking\": 60, \"implementation\": 70, \"ownership\": 80, \"participation\": 90}",
+          "href": null
+        }
+      ]
+    }
   },
   {
     "details": {
