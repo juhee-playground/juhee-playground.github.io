@@ -7,7 +7,11 @@ import { NOTION_COLOR_SET } from '@/constants/notion';
 import usePrintMode from '@/hooks/usePrintMode';
 import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
-import formatTeamComposition from '@/utils/formatTeamComposition';
+import {
+  formatResumeProjectName,
+  formatResumeProjectPeriod,
+  formatResumeTeam,
+} from '@/utils/resumeDisplay';
 
 const KEYWORD_TEXT_ALPHA = {
   solid: 1,
@@ -148,49 +152,50 @@ const SubListItem = ({ info }: ISubListProps) => {
   const { isPrintMode } = usePrintMode();
   const { pointColor } = useSettings();
   const isDark = useTheme().palette.mode === 'dark';
-  const periodLabel = projectData.period.replace('~', ' ~ ');
+  const periodLabel = formatResumeProjectPeriod(projectData.period);
+  const projectName = formatResumeProjectName(projectData);
   const projectUrl = projectData.url.trim();
   const showFolded = isDetailOpen;
   const participationRate =
     typeof projectData.participationRate === 'number'
       ? Math.min(PARTICIPATION_RATE_MAX, Math.max(PARTICIPATION_RATE_MIN, projectData.participationRate))
       : null;
-  const teamComposition = formatTeamComposition(projectData.numberOfParticipants, true);
+  const teamComposition = formatResumeTeam(projectData.numberOfParticipants);
 
   return (
     <section className={cn('print-keep pb-0.5', isPrintMode ? 'my-2' : 'my-3')} key={`project__${projectData.id}`}>
-      <div className='my-1 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1'>
-        <div className='flex items-center gap-2'>
-          <span aria-hidden='true' className='inline-block shrink-0 text-xs font-black leading-none'>
-            ▶
-          </span>
-          {projectData.slug && !isPrintMode ? (
-            <Link
-              to={`/projects/${projectData.slug}`}
-              className='text-xl font-semibold leading-none m-0 hover:underline'
-            >
-              {projectData.name}
-            </Link>
-          ) : (
-            <h6 className={cn('m-0 font-semibold leading-none', isPrintMode ? 'text-base' : 'text-xl')}>
-              {projectData.name}
-            </h6>
-          )}
-        </div>
+      <div className='my-1 flex w-full flex-col gap-1'>
+        {projectData.slug && !isPrintMode ? (
+          <Link
+            to={`/projects/${projectData.slug}`}
+            className={cn(
+              'm-0 min-w-0 font-semibold leading-snug hover:underline',
+              isPrintMode ? 'text-sm' : 'text-base',
+            )}
+          >
+            {projectName}
+          </Link>
+        ) : (
+          <h4 className={cn('m-0 min-w-0 font-semibold leading-snug', isPrintMode ? 'text-sm' : 'text-base')}>
+            {projectName}
+          </h4>
+        )}
 
-        <p className='m-0 ml-auto flex flex-wrap items-center gap-x-1'>
-          {periodLabel && (
-            <>
-              <span className='text-sm leading-none m-0'>{periodLabel}</span>
-              <span className='text-sm leading-none m-0'>|</span>
-            </>
+        <p
+          className={cn(
+            'm-0 flex flex-wrap items-center gap-x-1.5 gap-y-1',
+            isPrintMode ? 'text-xs text-[#555]' : 'text-sm',
+            !isPrintMode && (isDark ? 'text-white/60' : 'text-black/60'),
           )}
-          <span className='text-sm font-semibold leading-none m-0'>{teamComposition}</span>
+        >
+          {periodLabel && <span className='m-0 tabular-nums leading-snug'>{periodLabel}</span>}
+          {periodLabel && teamComposition && <span className='m-0 leading-snug'>·</span>}
+          {teamComposition && <span className='m-0 leading-snug'>{teamComposition}</span>}
           {participationRate !== null && (
             <>
-              <span className='text-sm leading-none m-0'> | 기여도 </span>
+              <span className='m-0 leading-snug'>· 기여도</span>
               {isPrintMode ? (
-                <span className='text-sm font-semibold leading-none m-0'>{participationRate}%</span>
+                <span className='m-0 font-semibold leading-snug'>{participationRate}%</span>
               ) : (
                 <span
                   role='progressbar'
@@ -220,7 +225,7 @@ const SubListItem = ({ info }: ISubListProps) => {
           target='_blank'
           rel='noreferrer'
           className={cn(
-            'ml-5 inline-block max-w-full break-all text-xs leading-snug underline underline-offset-2',
+            'inline-block max-w-full break-all text-xs leading-snug underline underline-offset-2',
             isPrintMode ? 'text-[#1a4fbf]' : isDark ? 'text-[#8eb7ff]' : 'text-[#1a4fbf]',
           )}
         >
