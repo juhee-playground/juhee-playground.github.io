@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 import ohcoachUltimateScreen from '@/assets/screenshot/ohcoach-ultimate-main.webp';
 import sideFutsalInsideScreen from '@/assets/screenshot/side-futsal-inside-main.webp';
-import tindloScreen from '@/assets/screenshot/tindlo-main.webp';
+import tindloScreen from '@/assets/screenshot/company-saas-service-main.webp';
 import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { cn } from '@/utils/classNames';
 
