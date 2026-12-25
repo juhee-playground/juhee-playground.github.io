@@ -48,7 +48,7 @@ declare global {
     company: INotionRelation;
     url: INotionURL;
     role: INotionText;
-    description: INotionText;
+    description?: INotionText;
     details?: INotionText;
     background?: INotionText;
     experience?: INotionText;
