@@ -76,6 +76,7 @@ declare global {
     projectType?: INotionMultiSelect;
     isFeatured?: INotionCheckbox;
     featuredOrder?: INotionNumber;
+    resumeOrder?: INotionNumber;
     name: INotionTitleName;
   }
 
@@ -278,6 +279,7 @@ declare global {
     projectType: readonly ISelectProperty[];
     isFeatured: boolean;
     featuredOrder: number | null;
+    resumeOrder: number | null;
     asls: IRichText[];
     challenge: IRichText[];
     tobe: IRichText[];
