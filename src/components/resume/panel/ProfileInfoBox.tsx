@@ -100,7 +100,7 @@ const ProfileInfoBox = ({
           <ul className='m-0 flex w-full list-none flex-col gap-1 p-0'>
             {info.basic.map((item: IMultilangText, index: number) => (
               <li className='min-w-0 leading-4' key={`profile_basic_${index}`}>
-                <span className='m-0 block break-keep text-[11px] font-normal leading-relaxed wrap-break-word'>
+                <span className='m-0 block whitespace-pre-line break-keep text-[11px] font-normal leading-relaxed wrap-break-word'>
                   {item[lang]}
                 </span>
               </li>
