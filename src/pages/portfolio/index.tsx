@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { motion } from 'framer-motion';
 
-import { FeaturedProjectCard } from '@/components/portfolio/FeaturedProjectCard';
+import { FeaturedProjectShowcase } from '@/components/portfolio/FeaturedProjectShowcase';
 import SiteContact from '@/components/portfolio/SiteContact';
 import SiteExperiencePreview from '@/components/portfolio/SiteExperiencePreview';
 import SiteHero from '@/components/portfolio/SiteHero';
@@ -23,7 +23,6 @@ const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(c => parseCompanyD
 const DB_PROJECT = (PROJECT_DATA as IProjectProperties[]).map(p => parseProjectData(p));
 const DB_FEATURED_PROJECTS = getFeaturedProjects(DB_PROJECT);
 
-const PROJECT_CARD_STAGGER = 0.08;
 const STATS_CARD_STAGGER = 0.07;
 
 const PortfolioPage = () => {
@@ -34,11 +33,8 @@ const PortfolioPage = () => {
   const projectQuery = useProjectsQuery();
 
   const featuredProjects = featuredQuery.data ?? DB_FEATURED_PROJECTS;
-  const allCompanies = companyQuery.data ?? [];
-  const stats = getDevelopmentStats(
-    projectQuery.data ?? DB_PROJECT,
-    allCompanies.length > 0 ? allCompanies : DB_COMPANY,
-  );
+  const allCompanies = companyQuery.data ?? DB_COMPANY;
+  const stats = getDevelopmentStats(projectQuery.data ?? DB_PROJECT, allCompanies);
   const companyNameById = Object.fromEntries(
     allCompanies.map(company => [company.id, company.name]),
   );
@@ -60,24 +56,10 @@ const PortfolioPage = () => {
         </section>
 
         <SiteSection id='featured' title='Featured Projects'>
-          <div className='grid grid-cols-1 items-stretch gap-4 md:auto-rows-fr md:grid-cols-2'>
-            {featuredProjects.map((project, index) => (
-              <motion.div
-                key={project.id || project.slug || project.name}
-                className='h-full min-w-0'
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.4, delay: index * PROJECT_CARD_STAGGER }}
-              >
-                <FeaturedProjectCard
-                  project={project}
-                  index={index}
-                  companyName={companyNameById[project.companyId]}
-                />
-              </motion.div>
-            ))}
-          </div>
+          <FeaturedProjectShowcase
+            projects={featuredProjects}
+            companyNameById={companyNameById}
+          />
 
           <div className='mt-2 flex justify-end'>
             <Link

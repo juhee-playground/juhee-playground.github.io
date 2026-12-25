@@ -225,6 +225,16 @@
   }
 }
 
+.showcase-fade {
+  animation: simpleFadeIn 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-fade {
+    animation: none;
+  }
+}
+
 @keyframes simpleFadeOut {
   0% {
     opacity: 1;
