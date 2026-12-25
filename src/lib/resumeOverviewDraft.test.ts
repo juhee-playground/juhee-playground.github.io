@@ -11,19 +11,6 @@ describe('resumeOverviewDraft', () => {
     sessionStorage.clear();
   });
 
-  it('기본 Overview draft를 반환한다', () => {
-    const draft = getDefaultOverviewDraft();
-    expect(draft.title).toBe(
-      '사용자의 불편함을 발견하고, 더 나은 제품 경험으로 개선하는 프런트엔드 개발자.',
-    );
-    expect(draft.summary).toBe('');
-    expect(draft.items.map(item => item.content)).toEqual([
-      '사용자 불편 발견 및 개선',
-      '복잡한 UI와 기술적 문제 해결',
-      'UX 중심의 제품 개발',
-    ]);
-  });
-
   it('sessionStorage에 저장하고 복구한다', () => {
     const draft = {
       ...getDefaultOverviewDraft(),

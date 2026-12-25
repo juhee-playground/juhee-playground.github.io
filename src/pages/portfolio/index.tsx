@@ -13,7 +13,7 @@ import { getDevelopmentStats } from '@/constants/developmentStats';
 import COMPANY_DATA from '@/data/DB_company.json';
 import PROJECT_DATA from '@/data/DB_project.json';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
-import { useFeaturedProjectsQuery } from '@/hooks/queries/useProjectsQuery';
+import useProjectsQuery, { useFeaturedProjectsQuery } from '@/hooks/queries/useProjectsQuery';
 import { usePortfolioTheme } from '@/hooks/usePortfolioTheme';
 import { useSettings } from '@/stores/useSettings';
 import { getFeaturedProjects } from '@/utils/getFeaturedProjects';
@@ -31,10 +31,14 @@ const PortfolioPage = () => {
   const { gb } = usePortfolioTheme();
   const companyQuery = useCompaniesQuery();
   const featuredQuery = useFeaturedProjectsQuery();
+  const projectQuery = useProjectsQuery();
 
   const featuredProjects = featuredQuery.data ?? DB_FEATURED_PROJECTS;
   const allCompanies = companyQuery.data ?? [];
-  const stats = getDevelopmentStats(DB_PROJECT, allCompanies.length > 0 ? allCompanies : DB_COMPANY);
+  const stats = getDevelopmentStats(
+    projectQuery.data ?? DB_PROJECT,
+    allCompanies.length > 0 ? allCompanies : DB_COMPANY,
+  );
   const companyNameById = Object.fromEntries(
     allCompanies.map(company => [company.id, company.name]),
   );
@@ -91,7 +95,7 @@ const PortfolioPage = () => {
         </SiteSection>
 
         <SiteSection id='stats' title='Development Stats'>
-          <div className='grid grid-cols-3 gap-4 sm:gap-6'>
+          <div className='grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4'>
             {stats.map(({ value, label, description }, index) => (
               <motion.div
                 key={label}
