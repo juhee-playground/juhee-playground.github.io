@@ -1,18 +1,18 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 
 import { useAnalyticsPageView } from '@/hooks/useAnalyticsPageView';
 import Header from '@/layout/header/Header';
 import Layout from '@/layout/Layout';
 import Router from '@/router';
-import { validPaths } from '@/router/paths';
+import { normalizePathname, validPaths } from '@/router/paths';
 
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function RouterProvider() {
   const location = useLocation();
-  const { pathname } = location;
+  const pathname = normalizePathname(location.pathname);
   useAnalyticsPageView();
 
   const isLandingPage = pathname === '/';
@@ -21,6 +21,7 @@ export default function RouterProvider() {
     (validPaths.includes(pathname) || isProjectsPath) && !isLandingPage;
   const isScrollablePage =
     ['/resume', '/portfolio', '/projects', '/dashboard', '/search'].includes(pathname) || isProjectsPath;
+  const hasTrailingSlash = pathname !== location.pathname;
 
   useEffect(() => {
     document.body.style.overflow = isScrollablePage ? 'auto' : 'hidden';
@@ -28,6 +29,15 @@ export default function RouterProvider() {
       document.body.style.overflow = 'hidden';
     };
   }, [isScrollablePage]);
+
+  if (hasTrailingSlash) {
+    return (
+      <Navigate
+        to={{ pathname, search: location.search, hash: location.hash }}
+        replace
+      />
+    );
+  }
 
   return (
     <>
