@@ -15,7 +15,7 @@ interface ISiteHeroProps {
 
 const DB_COMPANY = (COMPANY_DATA as ICompanyProperties[]).map(company => parseCompanyData(company));
 const CURRENT_STATUS_ADDITIONAL_BULLETS = [
-  'Building products & improving user experiences',
+  'Building & improving B2B SaaS products',
   'Open to new opportunities',
 ];
 
@@ -72,9 +72,9 @@ const SiteHero = ({ onScrollToProjects }: ISiteHeroProps) => {
         </motion.h1>
 
         <motion.p variants={itemVariant} className='text-base leading-relaxed max-w-105' style={{ color: gb.textDim }}>
-          복잡한 워크플로우를 직관적인 인터페이스로.
+          불편한 게 있으면 고치고,
           <br />
-          프론트엔드 시스템을 설계하고 빌드합니다.
+          필요한 게 있으면 직접 만듭니다.
         </motion.p>
 
         <motion.div variants={itemVariant} className='flex flex-wrap gap-3 pt-1'>
