@@ -79,12 +79,15 @@ export const parseCompanyData = (
   const date = info.period?.date;
   const start = date?.start ?? '';
   const end = date?.end ?? null;
+  const raw = info as unknown as Record<string, INotionText | undefined>;
+  const keyContributionsField = info.keyContributions ?? raw['Key Contributions'];
   return {
     id: info.id,
     name: info.name?.title?.[0]?.plain_text || '',
     iconEmoji: info.icon?.type === 'emoji' ? info.icon.emoji : undefined,
     iconUrl: info.icon?.type === 'file' ? info.icon.file?.url : undefined,
     description: readCompanyDescription(info.description?.rich_text),
+    keyContributions: readCompanyDescription(keyContributionsField?.rich_text),
     type: info.type?.rich_text?.[0]?.plain_text || '',
     startDate: start,
     endDate: end,

@@ -102,6 +102,7 @@ declare global {
     type: INotionText;
     year: INotionNumber;
     description: INotionText;
+    keyContributions?: INotionText;
     participationHistory?: INotionText;
     scale: INotionText;
     role: INotionSelect;
@@ -242,6 +243,7 @@ declare global {
     iconEmoji?: string;
     iconUrl?: string;
     description: string[];
+    keyContributions: string[];
     type: string;
     startDate: string;       // raw: "2025-02-03"
     endDate: string | null;  // raw: "2025-12-31" | null (재직중)

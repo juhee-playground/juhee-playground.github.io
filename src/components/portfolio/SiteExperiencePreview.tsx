@@ -160,6 +160,25 @@ const SiteExperiencePreview = () => {
             </div>
           )}
 
+          {selectedCompany.keyContributions.length > 0 && (
+            <div className='mt-1 flex flex-col gap-2'>
+              <span
+                className='pixel-font text-[8px] tracking-wider uppercase'
+                style={{ color: gb.textDim }}
+              >
+                Key Contributions
+              </span>
+              <ul
+                className={`m-0 flex list-disc flex-col gap-1 pl-4 text-sm leading-6 ${detailBodyClass}`}
+                style={isDarkShell ? undefined : { color: gb.text }}
+              >
+                {selectedCompany.keyContributions.map((item, index) => (
+                  <li key={`${selectedCompany.id}_contribution_${index}`}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {selectedProjects.length > 0 && (
             <div className='mt-1 flex flex-col gap-2'>
               <span
