@@ -53,7 +53,7 @@
     "isSpaceBetween": true,
     "spaceBetween": [
       {
-        "text": { "ko": "한양여자 대학교", "en": "Hanyang Women's University" },
+        "text": { "ko": "한양여자대학교", "en": "Hanyang Women's University" },
         "date": "2014.02"
       }
     ]

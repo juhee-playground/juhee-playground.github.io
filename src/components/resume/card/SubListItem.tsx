@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { alpha, useTheme } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
 
@@ -42,6 +43,10 @@ const KEYWORD_BORDER_ALPHA = {
 const PARTICIPATION_RATE_MAX = 100;
 const PARTICIPATION_RATE_MIN = 0;
 const STANDARD_CONTRIBUTION_LIMIT = 3;
+const EXTERNAL_LINK_ICON_SIZE = {
+  print: 13,
+  screen: 15,
+} as const;
 const ABSOLUTE_URL = /^https?:\/\//i;
 
 const toExternalHref = (url: string): string => (ABSOLUTE_URL.test(url) ? url : `https://${url}`);
@@ -233,21 +238,66 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
     projectData.slug && !isPrintMode ? (
       <Link
         to={`/projects/${projectData.slug}`}
-        className={cn('m-0 min-w-0 flex-1 break-keep font-semibold leading-snug hover:underline', titleSize)}
+        className={cn('m-0 min-w-0 break-keep font-semibold leading-snug hover:underline', titleSize)}
       >
         {projectName}
       </Link>
     ) : (
-      <h4 className={cn('m-0 min-w-0 flex-1 break-keep font-semibold leading-snug', titleSize)}>
+      <h4 className={cn('m-0 min-w-0 break-keep font-semibold leading-snug', titleSize)}>
         {projectName}
       </h4>
+    );
+
+  const externalLinkAnchor = projectUrl ? (
+    <a
+      href={toExternalHref(projectUrl)}
+      target='_blank'
+      rel='noopener noreferrer'
+      aria-label={`${projectName} 외부 사이트 열기 (${projectUrl})`}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center rounded transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40',
+        isPrintMode
+          ? 'p-0.5 text-[#555]'
+          : cn(
+              '-my-1 p-1.5',
+              isDark ? 'text-white/50 hover:text-white/85' : 'text-black/45 hover:text-black/80',
+            ),
+      )}
+    >
+      <OpenInNewIcon
+        sx={{ fontSize: isPrintMode ? EXTERNAL_LINK_ICON_SIZE.print : EXTERNAL_LINK_ICON_SIZE.screen }}
+        aria-hidden='true'
+      />
+    </a>
+  ) : null;
+
+  const externalLinkNode =
+    externalLinkAnchor && !isPrintMode ? (
+      <Tooltip
+        arrow
+        placement='top'
+        title={
+          <span className='flex flex-col gap-0.5 py-0.5'>
+            <span className='text-[11px] font-semibold'>외부 사이트 열기</span>
+            <span className='break-all text-[11px] opacity-85'>{projectUrl}</span>
+          </span>
+        }
+      >
+        {externalLinkAnchor}
+      </Tooltip>
+    ) : (
+      externalLinkAnchor
     );
 
   return (
     <section className={cn('print-keep pb-0.5', sectionSpacing)} key={`project__${projectData.id}`}>
       <div className='my-1 flex w-full flex-col gap-1'>
         <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
-          {titleNode}
+          <div className='flex min-w-0 flex-1 items-center gap-1'>
+            {titleNode}
+            {externalLinkNode}
+          </div>
           {periodLabel && (
             <span className={cn('m-0 shrink-0 tabular-nums leading-snug', metaTextClass)}>{periodLabel}</span>
           )}
@@ -302,20 +352,6 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
           </p>
         )}
       </div>
-
-      {projectUrl && (
-        <a
-          href={toExternalHref(projectUrl)}
-          target='_blank'
-          rel='noreferrer'
-          className={cn(
-            'inline-block max-w-full break-all text-xs leading-snug underline underline-offset-2',
-            isPrintMode ? 'text-[#1a4fbf]' : isDark ? 'text-[#8eb7ff]' : 'text-[#1a4fbf]',
-          )}
-        >
-          {projectUrl}
-        </a>
-      )}
 
       {!isPrintMode && !isCompact && (projectData.keywords ?? []).length > 0 && (
         <ul className='my-2 flex list-none flex-wrap gap-1.5 p-0'>
