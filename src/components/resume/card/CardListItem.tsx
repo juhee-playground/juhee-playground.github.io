@@ -21,6 +21,7 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
   const { isPrintMode, mode } = usePrintMode();
   const isDark = useTheme().palette.mode === 'dark';
   const isToyCompany = companyData.type === 'T';
+  const isCompanyCareer = companyData.type === 'C';
   const visibleDescriptions = isPrintMode
     ? companyData.description.slice(0, isToyCompany ? 0 : 2)
     : companyData.description;
@@ -47,33 +48,21 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
       {!hideCompanyHeader && (
         <div className='print-keep-with-next flex flex-col gap-1.5'>
           <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
-            <h3
-              className={cn(
-                'm-0 min-w-0 flex-1 font-semibold leading-snug',
-                isPrintMode ? 'text-base' : 'text-xl',
+            <h3 className='m-0 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 leading-snug'>
+              <span className={cn('font-semibold', isPrintMode ? 'text-base' : 'text-xl')}>{companyData.name}</span>
+              {isCompanyCareer && roleLabel && (
+                <span className={cn('font-normal', isPrintMode ? 'text-xs' : 'text-sm', mutedClass)}>
+                  · {roleLabel}
+                </span>
               )}
-            >
-              {companyData.name}
             </h3>
             {dateRange && (
               <p className={cn('m-0 shrink-0 tabular-nums leading-snug', isPrintMode ? 'text-xs' : 'text-sm', mutedClass)}>
                 {dateRange}
+                {isCompanyCareer && duration && ` (${duration})`}
               </p>
             )}
           </div>
-
-          {companyData.type === 'C' && (
-            <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
-              <p className={cn('m-0 min-w-0 flex-1 leading-snug', isPrintMode ? 'text-xs' : 'text-sm')}>
-                {roleLabel}
-              </p>
-              {duration && (
-                <p className={cn('m-0 shrink-0 tabular-nums leading-snug', isPrintMode ? 'text-xs' : 'text-sm', mutedClass)}>
-                  {duration}
-                </p>
-              )}
-            </div>
-          )}
 
           {visibleDescriptions.length > 0 && (
             <div className={cn('flex flex-col', isPrintMode ? 'mt-1 gap-0.5' : 'mt-1 gap-1')}>

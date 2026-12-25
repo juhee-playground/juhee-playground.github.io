@@ -28,7 +28,10 @@ describe('resumeDisplay', () => {
   it('1인 프로젝트는 단독 개발로 표시한다', () => {
     expect(formatResumeTeam('1')).toBe('단독 개발');
     expect(formatResumeTeam(1)).toBe('단독 개발');
-    expect(formatResumeTeam('2/2')).toBe('FE 2명 · BE 2명');
+    expect(formatResumeTeam('2/2')).toBe('프런트엔드 2명 · 백엔드 2명');
+    expect(formatResumeTeam('3/0')).toBe('프런트엔드 3명');
+    expect(formatResumeTeam('2')).toBe('');
+    expect(formatResumeTeam('')).toBe('');
   });
 
   it('이력서 표시명만 바꾸고 다른 프로젝트명은 유지한다', () => {

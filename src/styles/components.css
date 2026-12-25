@@ -248,6 +248,14 @@
       page-break-inside: avoid;
       page-break-after: avoid;
     }
+
+    /* Chrome은 break-after: avoid를 자주 무시하므로, 보이지 않는 여유 높이로 섹션 제목이 페이지 끝에 홀로 남지 않게 한다. */
+    .print-orphan-guard::after {
+      content: '';
+      display: block;
+      height: 28mm;
+      margin-bottom: -28mm;
+    }
   }
 
   /* Lexical 체크리스트 아이템 */

@@ -223,13 +223,12 @@ const SubListItem = ({ info, showDetailToggle = true }: ISubListProps) => {
   const visibleItems =
     displayLevel === 'standard' ? contributionItems.slice(0, STANDARD_CONTRIBUTION_LIMIT) : contributionItems;
   const compactDescription = readSection(projectData.summary) || contributionItems[0] || '';
-  const showTeam = displayLevel === 'primary';
   const titleSize = isPrintMode ? 'text-sm' : 'text-base';
   const metaTextClass = cn(
     isPrintMode ? 'text-xs text-[#555]' : 'text-sm',
     !isPrintMode && (isDark ? 'text-white/60' : 'text-black/60'),
   );
-  const showTeamMeta = showTeam && Boolean(teamComposition);
+  const showTeamMeta = Boolean(teamComposition);
   const showRateMeta = isContributionVisible && participationRate !== null;
   const showMetaRow = showTeamMeta || showRateMeta;
   const sectionSpacing = isCompact ? (isPrintMode ? 'my-1' : 'my-2') : isPrintMode ? 'my-2' : 'my-3';

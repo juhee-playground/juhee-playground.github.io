@@ -1,5 +1,4 @@
 import { RESUME_PROJECT_NAMES } from '@/data/resumeProjectOrder';
-import formatTeamComposition from '@/utils/formatTeamComposition';
 
 const ROLE_LABELS: Readonly<Record<string, string>> = {
   '프런트 개발자': '프런트엔드 개발자',
@@ -38,9 +37,17 @@ const countParticipants = (value: number | string): number | null => {
 
 export const isSoloResumeTeam = (value: number | string): boolean => countParticipants(value) === 1;
 
+const TEAM_ROLES = ['프런트엔드', '백엔드'] as const;
+
 export const formatResumeTeam = (value: number | string): string => {
   if (isSoloResumeTeam(value)) return '단독 개발';
-  return formatTeamComposition(value, true);
+  const pair = String(value).trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (!pair) return '';
+
+  return [Number(pair[1]), Number(pair[2])]
+    .map((count, index) => (count > 0 ? `${TEAM_ROLES[index]} ${count}명` : ''))
+    .filter(Boolean)
+    .join(' · ');
 };
 
 export const formatResumeProjectName = (project: {
