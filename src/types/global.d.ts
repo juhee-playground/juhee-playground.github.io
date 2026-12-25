@@ -85,12 +85,19 @@ declare global {
     checkbox: boolean;
   }
 
+  type TParticipationHistory = {
+    readonly type: string;
+    readonly start: string;
+    readonly end: string;
+  };
+
   interface ICompanyProperties {
     order: INotionNumber;
     period: INotionDate;
     type: INotionText;
     year: INotionNumber;
     description: INotionText;
+    participationHistory?: INotionText;
     scale: INotionText;
     role: INotionSelect;
     department: INotionText;
@@ -239,6 +246,7 @@ declare global {
     role: string;
     period: string;
     order: number;
+    participationHistory: readonly TParticipationHistory[];
   }
 
   interface IProjectData {

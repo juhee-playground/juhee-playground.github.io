@@ -15,6 +15,47 @@ const readCompanyDescription = (
     .filter(line => line.length > 0);
 };
 
+const parseJson = (value: string): unknown => {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+const isParticipationHistory = (value: unknown): value is TParticipationHistory => {
+  if (typeof value !== 'object' || value === null) return false;
+
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.type === 'string' &&
+    item.type.trim().length > 0 &&
+    typeof item.start === 'string' &&
+    item.start.trim().length > 0 &&
+    typeof item.end === 'string' &&
+    item.end.trim().length > 0
+  );
+};
+
+const readParticipationHistory = (
+  field: INotionText | undefined,
+): readonly TParticipationHistory[] => {
+  const source = (field?.rich_text ?? []).map(item => item.plain_text ?? '').join('').trim();
+  if (!source) return [];
+
+  const parsed = parseJson(source);
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed
+    .filter(isParticipationHistory)
+    .map(item => ({
+      type: item.type.trim(),
+      start: item.start.trim(),
+      end: item.end.trim(),
+    }))
+    .sort((a, b) => a.start.localeCompare(b.start));
+};
+
 export function parserPeriod(start: string, end: string | null): string {
   const endDate = end ?? dayjs().format('YYYY-MM-DD');
   const year = dayjs(endDate).diff(start, 'year');
@@ -51,6 +92,7 @@ export const parseCompanyData = (
     role: info.role?.select?.name || '',
     period: start ? parserPeriod(start, end) : '',
     order: info.order?.number || 0,
+    participationHistory: readParticipationHistory(info.participationHistory),
   };
 };
 const asPlainString = (value: unknown): string => (typeof value === 'string' ? value : '');
