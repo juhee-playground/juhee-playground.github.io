@@ -11,6 +11,11 @@ import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
 
 import SubListItem from './SubListItem';
 
+const formatHistoryMonth = (value: string): string => value.replace('-', '.');
+
+const formatHistoryPeriod = (start: string, end: string): string =>
+  `${formatHistoryMonth(start)} – ${formatHistoryMonth(end)}`;
+
 const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICardListProps) => {
   const companyData = info;
   const displayStart = companyData.startDate ? dayjs(companyData.startDate).format('YYYY/MM') : '';
@@ -25,6 +30,8 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
     subInfo?.filter(project => project.companyId === companyData.id) ?? [],
     { [companyData.id]: companyData.type },
   );
+  const participationHistory = companyData.participationHistory ?? [];
+  const hasParticipationHistory = participationHistory.length > 0;
 
   return (
     <>
@@ -117,6 +124,35 @@ const CardListItem = ({ info, subInfo, filters, hideCompanyHeader = false }: ICa
                   </span>
                 ))}
               </p>
+            )}
+
+            {hasParticipationHistory && (
+              <div className={cn('flex flex-col', isPrintMode ? 'mb-1 gap-0.5' : 'mb-1 gap-1')}>
+                <p
+                  className={cn(
+                    'm-0 font-semibold tracking-wide',
+                    isPrintMode ? 'text-body-2xs text-[#888]' : 'text-xs',
+                    !isPrintMode && (isDark ? 'text-white/40' : 'text-black/40'),
+                  )}
+                >
+                  참여 이력
+                </p>
+                <ul className='m-0 flex list-none flex-col gap-0.5 p-0'>
+                  {participationHistory.map(item => (
+                    <li
+                      key={`${companyData.id}_${item.start}_${item.type}`}
+                      className={cn(
+                        'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 leading-none',
+                        isPrintMode ? 'text-xs text-[#444]' : 'text-xs',
+                        !isPrintMode && (isDark ? 'text-white/75' : 'text-black/70'),
+                      )}
+                    >
+                      <span className='m-0'>{item.type}</span>
+                      <span className='m-0 tabular-nums'>{formatHistoryPeriod(item.start, item.end)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         )}
