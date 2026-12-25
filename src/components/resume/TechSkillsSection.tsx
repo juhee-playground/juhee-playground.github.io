@@ -1,6 +1,6 @@
+import { ResumeSectionHeading } from '@/components/resume/ResumeSectionHeading';
 import TECH_SKILLS from '@/data/DB_techSkills.json';
 import usePrintMode from '@/hooks/usePrintMode';
-import { useSettings } from '@/stores/useSettings';
 import { cn } from '@/utils/classNames';
 
 type TTechSkillGroup = {
@@ -13,24 +13,10 @@ const skillGroups = TECH_SKILLS as readonly TTechSkillGroup[];
 
 const TechSkillsSection = () => {
   const { isPrintMode } = usePrintMode();
-  const { pointColor } = useSettings();
 
   return (
     <section className={cn('print-keep', isPrintMode ? 'mt-3 px-1 pb-1 pt-2' : 'mt-2 p-2')}>
-      <div className={cn('print-keep-with-next flex flex-col', isPrintMode ? 'mb-2 gap-1.5' : 'mb-3 gap-2')}>
-        <h4
-          style={{ color: pointColor.hex }}
-          className={cn(
-            'm-0 px-1 leading-4 uppercase',
-            isPrintMode
-              ? 'text-[10px] font-semibold tracking-[0.14em]'
-              : 'pixel-font text-[11px]',
-          )}
-        >
-          SKILLS
-        </h4>
-        <hr className={cn('m-0 w-full', isPrintMode ? 'border-[#ddd]' : 'border-black/10')} />
-      </div>
+      <ResumeSectionHeading label='SKILLS' iconClass='pixel-icon-skills' keepWithNext />
 
       <div
         className={cn(
