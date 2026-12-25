@@ -57,14 +57,7 @@ declare global {
     domain?: INotionMultiSelect;
     numberOfParticipants: INotionNumber | INotionText;
     participationRate?: INotionNumber;
-    contributionDecisionMaking?: INotionText;
-    contributionImplementation?: INotionText;
-    contributionOwnership?: INotionText;
-    contributionParticipation?: INotionText;
-    contributionDecisionMakingScore?: INotionNumber;
-    contributionImplementationScore?: INotionNumber;
-    contributionOwnershipScore?: INotionNumber;
-    contributionParticipationScore?: INotionNumber;
+    contribution?: INotionText;
     asls?: INotionText;
     challenge?: INotionText;
     tobe?: INotionText;
@@ -298,13 +291,6 @@ declare global {
     url: string;
   }
 
-  interface IContributionCriteria {
-    readonly decisionMaking: string;
-    readonly implementation: string;
-    readonly ownership: string;
-    readonly participation: string;
-  }
-
   interface IContributionScores {
     readonly decisionMaking: number | null;
     readonly implementation: number | null;
@@ -314,7 +300,6 @@ declare global {
 
   interface IContribution {
     readonly percentage: number;
-    readonly criteria: IContributionCriteria;
     readonly scores: IContributionScores;
   }
 

@@ -1,5 +1,7 @@
 import dayjs from 'dayjs';
 
+import { parseContribution } from './contribution';
+
 const COUNT_OF_MONTH = 12;
 const BULLET_PREFIX = /^\s*[•-]\s+/;
 
@@ -97,13 +99,6 @@ export const parseCompanyData = (
 };
 const asPlainString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-const readScore = (notionValue: INotionNumber | undefined, rawValue: unknown): number | null =>
-  typeof notionValue?.number === 'number'
-    ? notionValue.number
-    : typeof rawValue === 'number'
-      ? rawValue
-      : null;
-
 export const parseProjectData = (info: IProjectProperties) => {
   const raw = info as unknown as Record<string, unknown>;
   const date = info.period?.date;
@@ -154,33 +149,10 @@ export const parseProjectData = (info: IProjectProperties) => {
       : typeof raw.participationRate === 'number'
         ? raw.participationRate
         : null;
-  const contribution: IContribution | null =
-    participationRate === null
-      ? null
-      : {
-          percentage: participationRate,
-          criteria: {
-            decisionMaking: firstFilled(
-              getRichTextValue(info.contributionDecisionMaking),
-              raw.contributionDecisionMaking,
-            ),
-            implementation: firstFilled(
-              getRichTextValue(info.contributionImplementation),
-              raw.contributionImplementation,
-            ),
-            ownership: firstFilled(getRichTextValue(info.contributionOwnership), raw.contributionOwnership),
-            participation: firstFilled(
-              getRichTextValue(info.contributionParticipation),
-              raw.contributionParticipation,
-            ),
-          },
-          scores: {
-            decisionMaking: readScore(info.contributionDecisionMakingScore, raw.contributionDecisionMakingScore),
-            implementation: readScore(info.contributionImplementationScore, raw.contributionImplementationScore),
-            ownership: readScore(info.contributionOwnershipScore, raw.contributionOwnershipScore),
-            participation: readScore(info.contributionParticipationScore, raw.contributionParticipationScore),
-          },
-        };
+  const contribution: IContribution | null = parseContribution(
+    firstFilled(getRichTextValue(info.contribution), raw.contribution),
+    participationRate,
+  );
 
   const techStackOptions = Array.from(techStackOptionMap.values());
   const mergedTechStack = [...new Set(techStackOptions.map(select => select.name))];
