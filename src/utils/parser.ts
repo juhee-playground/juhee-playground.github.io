@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
 
 import { parseContribution } from './contribution';
+import { parseScreenshots } from './parseScreenshots';
+import { parseTechnicalDecisions } from './parseTechnicalDecisions';
 
 const COUNT_OF_MONTH = 12;
 const BULLET_PREFIX = /^\s*[•-]\s+/;
@@ -124,6 +126,18 @@ export const parseResumeDisplayLevel = (field: unknown): TResumeDisplayLevel => 
 
 const asPlainString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
+const readSpanText = (span: unknown): string =>
+  typeof span === 'object' && span !== null ? asPlainString((span as Record<string, unknown>).plain_text) : '';
+
+/** 잘못된 rich_text 조각이 있어도 select 전체가 실패하지 않도록 읽는다. */
+const readSafeText = (field: unknown): string => {
+  if (typeof field === 'string') return field;
+  if (typeof field !== 'object' || field === null) return '';
+
+  const richText = (field as Record<string, unknown>).rich_text;
+  return Array.isArray(richText) ? richText.map(readSpanText).join('') : '';
+};
+
 export const parseProjectData = (info: IProjectProperties) => {
   const raw = info as unknown as Record<string, unknown>;
   const date = info.period?.date;
@@ -199,6 +213,9 @@ export const parseProjectData = (info: IProjectProperties) => {
     keyContributions: firstFilled(getRichTextValue(info.keyContributions), raw.keyContributions),
     architecture: firstFilled(getRichTextValue(info.architecture), raw.architecture),
     keyFeatures: firstFilled(getRichTextValue(info.keyFeatures), raw.keyFeatures),
+    technicalDecisions: parseTechnicalDecisions(readSafeText(info.technicalDecisions)),
+    retrospective: readSafeText(info.retrospective).trim(),
+    screenshots: parseScreenshots(readSafeText(info.screenshots)),
     mainSkills: notionMainSkills,
     skills: notionSkills,
     role: firstFilled(info.role?.rich_text?.[0]?.plain_text, raw.role),

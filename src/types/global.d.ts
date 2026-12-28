@@ -37,6 +37,16 @@ declare global {
     url: string;
     expiry_time: string;
   }
+  type TScreenshot = {
+    readonly src: string;
+    readonly name: string;
+  };
+
+  type TTechnicalDecision = {
+    readonly title: string;
+    readonly description: string;
+  };
+
   interface INotionURL {
     id: string;
     type: 'url';
@@ -71,6 +81,9 @@ declare global {
     keyContributions?: INotionText;
     architecture?: INotionText;
     keyFeatures?: INotionText;
+    technicalDecisions?: INotionText;
+    retrospective?: INotionText;
+    screenshots?: INotionText;
     techStack?: INotionMultiSelect;
     slug?: INotionText;
     isVisible?: INotionCheckbox;
@@ -273,6 +286,9 @@ declare global {
     keyContributions: string;
     architecture: string;
     keyFeatures: string;
+    technicalDecisions?: readonly TTechnicalDecision[];
+    retrospective?: string;
+    screenshots?: readonly TScreenshot[];
     mainSkills: ISelectProperty[];
     skills: ISelectProperty[];
     role: string;
