@@ -47,6 +47,17 @@ declare global {
     readonly description: string;
   };
 
+  type TRetrospectiveEntry = {
+    readonly number: string;
+    readonly title: string;
+    readonly paragraphs: readonly string[];
+  };
+
+  type TRetrospectiveGroup = {
+    readonly title: string;
+    readonly entries: readonly TRetrospectiveEntry[];
+  };
+
   interface INotionURL {
     id: string;
     type: 'url';
@@ -288,6 +299,7 @@ declare global {
     keyFeatures: string;
     technicalDecisions?: readonly TTechnicalDecision[];
     retrospective?: string;
+    retrospectiveGroups?: readonly TRetrospectiveGroup[];
     screenshots?: readonly TScreenshot[];
     mainSkills: ISelectProperty[];
     skills: ISelectProperty[];

@@ -5,6 +5,7 @@ import { useTheme } from '@mui/material/styles';
 
 import { ArchitectureSection } from '@/components/projects/ArchitectureSection';
 import { ImpactSection } from '@/components/projects/ImpactSection';
+import { RetrospectiveSection } from '@/components/projects/RetrospectiveSection';
 import { ScreenshotsSection } from '@/components/projects/ScreenshotsSection';
 import { TechnicalDecisionsSection } from '@/components/projects/TechnicalDecisionsSection';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
@@ -12,6 +13,8 @@ import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { cn } from '@/utils/classNames';
 import formatTeamComposition from '@/utils/formatTeamComposition';
 import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
+
+const SHOW_ARCHITECTURE = false;
 
 const splitContentLines = (content: string): readonly string[] =>
   content
@@ -314,7 +317,7 @@ const ProjectDetailPage = () => {
   const impactItems = toContentItems(impact);
   const screenshots = project.screenshots ?? [];
   const technicalDecisions = project.technicalDecisions ?? [];
-  const retrospective = project.retrospective?.trim() || '';
+  const retrospectiveGroups = project.retrospectiveGroups ?? [];
 
   const keywords = toSelectNames(project.keywords);
   const domains = toSelectNames(project.domain);
@@ -545,7 +548,7 @@ const ProjectDetailPage = () => {
         )}
 
         {/* Section 7. Architecture */}
-        {hasArchitecture && (
+        {SHOW_ARCHITECTURE && hasArchitecture && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Architecture</SectionHeading>
             <ArchitectureSection
@@ -571,10 +574,10 @@ const ProjectDetailPage = () => {
         )}
 
         {/* Section 9. Retrospective */}
-        {retrospective && (
-          <section className='flex flex-col gap-4'>
+        {retrospectiveGroups.length > 0 && (
+          <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Retrospective</SectionHeading>
-            <BodyText isDark={isDark}>{retrospective}</BodyText>
+            <RetrospectiveSection groups={retrospectiveGroups} isDark={isDark} />
           </section>
         )}
 

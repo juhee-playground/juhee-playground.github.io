@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 
 import { parseContribution } from './contribution';
+import { parseRetrospective } from './parseRetrospective';
 import { parseScreenshots } from './parseScreenshots';
 import { parseTechnicalDecisions } from './parseTechnicalDecisions';
 
@@ -195,10 +196,11 @@ export const parseProjectData = (info: IProjectProperties) => {
 
   const techStackOptions = Array.from(techStackOptionMap.values());
   const mergedTechStack = [...new Set(techStackOptions.map(select => select.name))];
+  const slug = firstFilled(getRichTextValue(info.slug), raw.slug);
 
   return {
     id: asPlainString(info.id) || asPlainString(raw.id),
-    slug: firstFilled(getRichTextValue(info.slug), raw.slug),
+    slug,
     companyId: firstFilled(info.company?.relation?.[0]?.id, raw.companyId, raw.company),
     name: firstFilled(info.name?.title?.[0]?.plain_text, raw.name),
     period: date?.start ? `${date.start}~${date.end ?? ''}` : asPlainString(raw.period),
@@ -215,7 +217,8 @@ export const parseProjectData = (info: IProjectProperties) => {
     keyFeatures: firstFilled(getRichTextValue(info.keyFeatures), raw.keyFeatures),
     technicalDecisions: parseTechnicalDecisions(readSafeText(info.technicalDecisions)),
     retrospective: readSafeText(info.retrospective).trim(),
-    screenshots: parseScreenshots(readSafeText(info.screenshots)),
+    retrospectiveGroups: parseRetrospective(info.retrospective),
+    screenshots: parseScreenshots(readSafeText(info.screenshots), slug),
     mainSkills: notionMainSkills,
     skills: notionSkills,
     role: firstFilled(info.role?.rich_text?.[0]?.plain_text, raw.role),

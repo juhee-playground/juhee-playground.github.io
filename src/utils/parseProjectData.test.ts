@@ -41,12 +41,13 @@ describe('parseProjectData 상세 필드', () => {
     const project = parse({
       technicalDecisions: notionText(span(json.slice(0, 10)), span(json.slice(10))),
       retrospective: notionText(span(' 첫 문단\n\n'), span('둘째 문단 ')),
-      screenshots: notionText(span('main.png')),
+      slug: notionText(span('sample')),
+      screenshots: notionText(span('sample-main.png')),
     });
 
     expect(project.technicalDecisions).toEqual([DECISION]);
     expect(project.retrospective).toBe('첫 문단\n\n둘째 문단');
-    expect(project.screenshots).toEqual([{ src: '/assets/main-hash.png', name: 'main.png' }]);
+    expect(project.screenshots).toEqual([{ src: '/assets/main-hash.png', name: 'sample-main.png' }]);
   });
 
   it('일반 문자열 값도 읽는다', () => {
