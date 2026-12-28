@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 
 import { cn } from '@/utils/classNames';
-import { TImpactMetric, parseImpactMetrics } from '@/utils/parseImpactMetrics';
+import { TImpactMetric, TImpactValuePart, parseImpactMetrics } from '@/utils/parseImpactMetrics';
 
 interface IImpactSectionProps {
   readonly items: readonly string[];
@@ -65,6 +65,25 @@ const ImpactHighlights = ({ items, isDark }: IImpactHighlightsProps) => {
   );
 };
 
+const ImpactValueParts = ({ parts, isDark }: { readonly parts: readonly TImpactValuePart[]; readonly isDark: boolean }) => {
+  const textClass = cn(
+    'text-sm font-medium tracking-normal md:text-base',
+    isDark ? 'text-white/60' : 'text-black/55',
+  );
+
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span key={`${part.amount}_${index}`}>
+          {index > 0 && <span className={textClass}> · </span>}
+          {part.amount}
+          {part.text && <span className={cn(textClass, part.amount && 'ml-0.5')}>{part.text}</span>}
+        </span>
+      ))}
+    </>
+  );
+};
+
 const ImpactMetric = ({ metric, isDark }: { readonly metric: TImpactMetric; readonly isDark: boolean }) => (
   <div className='flex min-w-0 flex-col gap-1.5'>
     <dt className={cn('m-0 text-sm font-semibold leading-snug', isDark ? 'text-white/85' : 'text-black/80')}>
@@ -76,11 +95,13 @@ const ImpactMetric = ({ metric, isDark }: { readonly metric: TImpactMetric; read
         isDark ? 'text-white' : 'text-[#181717]',
       )}
     >
-      {metric.value}
+      {metric.parts ? <ImpactValueParts parts={metric.parts} isDark={isDark} /> : metric.value}
     </dd>
-    <dd className={cn('m-0 text-xs leading-relaxed tabular-nums', isDark ? 'text-white/55' : 'text-black/50')}>
-      {metric.comparison}
-    </dd>
+    {metric.comparison && (
+      <dd className={cn('m-0 text-xs leading-relaxed tabular-nums', isDark ? 'text-white/55' : 'text-black/50')}>
+        {metric.comparison}
+      </dd>
+    )}
   </div>
 );
 
