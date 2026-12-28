@@ -1,0 +1,1 @@
+import{s as d}from"./sortProjectsByResumeOrder-CHS8Km-3.js";const n=Number.MAX_SAFE_INTEGER,c=(e,t)=>{const a=new Map(t.map(r=>[r.id,r.order])),s=r=>a.get(r)??n;return[...new Set(e.map(r=>r.companyId))].sort((r,o)=>s(r)-s(o)).flatMap(r=>d(e.filter(o=>o.companyId===r)))};export{c as s};
