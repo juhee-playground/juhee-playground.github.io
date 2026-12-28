@@ -37,6 +37,27 @@ declare global {
     url: string;
     expiry_time: string;
   }
+  type TScreenshot = {
+    readonly src: string;
+    readonly name: string;
+  };
+
+  type TTechnicalDecision = {
+    readonly title: string;
+    readonly description: string;
+  };
+
+  type TRetrospectiveEntry = {
+    readonly number: string;
+    readonly title: string;
+    readonly paragraphs: readonly string[];
+  };
+
+  type TRetrospectiveGroup = {
+    readonly title: string;
+    readonly entries: readonly TRetrospectiveEntry[];
+  };
+
   interface INotionURL {
     id: string;
     type: 'url';
@@ -48,7 +69,7 @@ declare global {
     company: INotionRelation;
     url: INotionURL;
     role: INotionText;
-    description: INotionText;
+    description?: INotionText;
     details?: INotionText;
     background?: INotionText;
     experience?: INotionText;
@@ -57,6 +78,7 @@ declare global {
     domain?: INotionMultiSelect;
     numberOfParticipants: INotionNumber | INotionText;
     participationRate?: INotionNumber;
+    contribution?: INotionText;
     asls?: INotionText;
     challenge?: INotionText;
     tobe?: INotionText;
@@ -70,12 +92,17 @@ declare global {
     keyContributions?: INotionText;
     architecture?: INotionText;
     keyFeatures?: INotionText;
+    technicalDecisions?: INotionText;
+    retrospective?: INotionText;
+    screenshots?: INotionText;
     techStack?: INotionMultiSelect;
     slug?: INotionText;
     isVisible?: INotionCheckbox;
     projectType?: INotionMultiSelect;
     isFeatured?: INotionCheckbox;
     featuredOrder?: INotionNumber;
+    resumeOrder?: INotionNumber;
+    resumeDisplayLevel?: INotionMultiSelect | INotionSelect | INotionText;
     name: INotionTitleName;
   }
 
@@ -85,12 +112,22 @@ declare global {
     checkbox: boolean;
   }
 
+  type TResumeDisplayLevel = 'primary' | 'standard' | 'compact';
+
+  type TParticipationHistory = {
+    readonly type: string;
+    readonly start: string;
+    readonly end: string;
+  };
+
   interface ICompanyProperties {
     order: INotionNumber;
     period: INotionDate;
     type: INotionText;
     year: INotionNumber;
     description: INotionText;
+    keyContributions?: INotionText;
+    participationHistory?: INotionText;
     scale: INotionText;
     role: INotionSelect;
     department: INotionText;
@@ -230,6 +267,7 @@ declare global {
     iconEmoji?: string;
     iconUrl?: string;
     description: string[];
+    keyContributions: string[];
     type: string;
     startDate: string;       // raw: "2025-02-03"
     endDate: string | null;  // raw: "2025-12-31" | null (재직중)
@@ -239,6 +277,7 @@ declare global {
     role: string;
     period: string;
     order: number;
+    participationHistory: readonly TParticipationHistory[];
   }
 
   interface IProjectData {
@@ -258,6 +297,10 @@ declare global {
     keyContributions: string;
     architecture: string;
     keyFeatures: string;
+    technicalDecisions?: readonly TTechnicalDecision[];
+    retrospective?: string;
+    retrospectiveGroups?: readonly TRetrospectiveGroup[];
+    screenshots?: readonly TScreenshot[];
     mainSkills: ISelectProperty[];
     skills: ISelectProperty[];
     role: string;
@@ -270,13 +313,28 @@ declare global {
     projectType: readonly ISelectProperty[];
     isFeatured: boolean;
     featuredOrder: number | null;
+    resumeOrder: number | null;
+    resumeDisplayLevel: TResumeDisplayLevel;
     asls: IRichText[];
     challenge: IRichText[];
     tobe: IRichText[];
     experience: IRichText[];
     numberOfParticipants: number | string;
     participationRate: number | null;
+    contribution: IContribution | null;
     url: string;
+  }
+
+  interface IContributionScores {
+    readonly decisionMaking: number | null;
+    readonly implementation: number | null;
+    readonly ownership: number | null;
+    readonly participation: number | null;
+  }
+
+  interface IContribution {
+    readonly percentage: number;
+    readonly scores: IContributionScores;
   }
 
   interface ICardListProps {
@@ -290,6 +348,7 @@ declare global {
   interface ISubListProps {
     filters: TFilterSelected;
     info: IProjectData;
+    showDetailToggle?: boolean;
   }
 
   interface INavInfoItems {

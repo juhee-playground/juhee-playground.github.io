@@ -64,7 +64,7 @@ export default function Layout({ children }: IMainLayoutProps) {
           isPrintMode && 'flex-col',
           isPrintMode && 'items-stretch',
           isErrorPage && 'justify-center items-center min-h-[80vh]',
-          !isPrintMode && 'md:flex-row',
+          !isPrintMode && 'flex-col md:flex-row',
           isResumePage && !isPrintMode && 'items-start'
         )}
       >

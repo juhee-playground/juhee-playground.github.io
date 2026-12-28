@@ -22,17 +22,10 @@ export const ResumeSectionHeading = ({
 }: IResumeSectionHeadingProps) => {
   const isDark = useTheme().palette.mode === 'dark';
   const { isPrintMode } = usePrintMode();
+  const spacingClass = cn(!className && (isPrintMode ? 'mb-2' : 'mb-4'), className);
 
-  return (
-    <div
-      className={cn(
-        'flex items-center',
-        isPrintMode ? 'gap-2' : 'gap-3',
-        !className && (isPrintMode ? 'mb-2' : 'mb-4'),
-        keepWithNext && 'print-keep-with-next',
-        className,
-      )}
-    >
+  const heading = (
+    <div className={cn('flex items-center', isPrintMode ? 'gap-2' : 'gap-3', !keepWithNext && spacingClass)}>
       <span
         className={cn(
           'inline-flex shrink-0 items-center uppercase text-[#8a8a8a]',
@@ -53,4 +46,8 @@ export const ResumeSectionHeading = ({
       {trailing}
     </div>
   );
+
+  if (!keepWithNext) return heading;
+
+  return <div className={cn('print-keep-with-next print-orphan-guard flow-root', spacingClass)}>{heading}</div>;
 };

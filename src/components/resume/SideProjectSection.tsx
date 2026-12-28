@@ -10,29 +10,23 @@ interface ISideProjectSectionProps {
   pointColor: string;
 }
 
-const getPeriodStart = (period: string): string => period.split('~')[0] ?? '';
-
-const sortProjectsByNewest = (projects: readonly IProjectData[]): IProjectData[] =>
-  [...projects].sort((a, b) => getPeriodStart(b.period).localeCompare(getPeriodStart(a.period)));
-
 const sortCompaniesByNewest = (companies: readonly ICompanyData[]): ICompanyData[] =>
   [...companies].sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
 
 const SideProjectSection = ({ data, projects, filters }: ISideProjectSectionProps) => {
   const { isPrintMode } = usePrintMode();
   const companies = sortCompaniesByNewest(data);
-  const projectsByNewest = sortProjectsByNewest(projects);
 
   return (
     <section className={cn(isPrintMode ? 'px-1 py-1' : 'p-1 px-2')}>
-      <ResumeSectionHeading label='SIDE PROJECT' iconClass='pixel-icon-sideproject' keepWithNext />
+      <ResumeSectionHeading label='ADDITIONAL PROJECTS' iconClass='pixel-icon-sideproject' keepWithNext />
 
       {companies.map((company, index) => (
         <CardListItem
           key={company.id}
           info={company}
           filters={filters}
-          subInfo={projectsByNewest}
+          subInfo={projects}
           isLastCompany={!filters[index + 1]}
           hideCompanyHeader
         />

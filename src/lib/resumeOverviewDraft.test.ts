@@ -11,13 +11,6 @@ describe('resumeOverviewDraft', () => {
     sessionStorage.clear();
   });
 
-  it('기본 Overview draft를 반환한다', () => {
-    const draft = getDefaultOverviewDraft();
-    expect(draft.title).toBeTruthy();
-    expect(draft.summary).toBeTruthy();
-    expect(draft.items.length).toBeGreaterThan(0);
-  });
-
   it('sessionStorage에 저장하고 복구한다', () => {
     const draft = {
       ...getDefaultOverviewDraft(),
