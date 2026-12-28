@@ -270,10 +270,9 @@ const ProjectDetailPage = () => {
   }, [slug]);
 
   const companies = companyQuery.data ?? [];
-  const companyTypeById = Object.fromEntries(companies.map(company => [company.id, company.type]));
   const visibleProjects = sortProjectsByDisplayOrder(
     (data ?? []).filter(item => item.isVisible && item.slug),
-    companyTypeById,
+    companies,
   );
   const projectIndex = visibleProjects.findIndex(item => item.slug === slug);
   const project = projectIndex >= 0 ? visibleProjects[projectIndex] : data?.find(item => item.slug === slug);

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import FilterListIcon from '@mui/icons-material/FilterList';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { useTheme } from '@mui/material/styles';
 import { motion } from 'framer-motion';
 
@@ -143,6 +144,13 @@ const FilterChipRow = ({
   );
 };
 
+const FeaturedRibbon = () => (
+  <span className='absolute -top-2 left-5 z-10 flex items-center gap-1 bg-[#7c3aed] py-1 pl-2 pr-4 text-[10px] font-bold uppercase leading-none tracking-wider text-white [clip-path:polygon(0_0,100%_0,calc(100%-7px)_50%,100%_100%,0_100%)]'>
+    <StarRoundedIcon aria-hidden sx={{ fontSize: 12 }} />
+    Featured
+  </span>
+);
+
 const ProjectsPage = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -169,14 +177,6 @@ const ProjectsPage = () => {
     () =>
       companies.reduce<Record<string, string>>((acc, company) => {
         if (company.id && company.name) acc[company.id] = company.name;
-        return acc;
-      }, {}),
-    [companies],
-  );
-  const companyTypeById = useMemo(
-    () =>
-      companies.reduce<Record<string, string>>((acc, company) => {
-        if (company.id) acc[company.id] = company.type;
         return acc;
       }, {}),
     [companies],
@@ -229,11 +229,11 @@ const ProjectsPage = () => {
         .toLowerCase();
       return haystack.includes(normalizedQuery);
     });
-    return sortProjectsByDisplayOrder(filteredProjects, companyTypeById);
+    return sortProjectsByDisplayOrder(filteredProjects, companies);
   }, [
     allProjects,
+    companies,
     companyNameById,
-    companyTypeById,
     query,
     selectedCompanies,
     selectedDomains,
@@ -391,23 +391,24 @@ const ProjectsPage = () => {
         </div>
 
         <motion.div
-          className='grid grid-cols-1 md:grid-cols-2 gap-4'
+          className='grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5'
           variants={container}
           initial='hidden'
           animate='show'
         >
-          {projects.map(({ id, slug, name, summary, period, techStack, url, isVisible }) => (
+          {projects.map(({ id, slug, name, summary, period, techStack, url, isVisible, isFeatured }) => (
             <motion.article
               key={id || slug || name}
               variants={cardVariant}
               className={cn(
-                'group flex flex-col gap-4 p-6 rounded-2xl border transition-all duration-300',
+                'group relative flex flex-col gap-4 p-6 rounded-2xl border transition-all duration-300',
                 isDark
                   ? 'bg-white/3 border-white/10 hover:border-white/25 hover:bg-white/5'
                   : 'bg-white border-black/7 hover:border-black/20 hover:shadow-lg',
                 'hover:-translate-y-1',
               )}
             >
+              {isFeatured && <FeaturedRibbon />}
               <div className='flex items-start justify-between gap-3'>
                 <div className='flex min-w-0 items-center gap-2'>
                   <h2 className='text-sm font-black tracking-widest leading-tight'>{name}</h2>
