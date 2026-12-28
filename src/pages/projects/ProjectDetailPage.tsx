@@ -228,15 +228,15 @@ const ContributionCards = ({ items, isDark }: IContributionCardsProps) => {
         <article
           key={`contribution_${index}`}
           className={cn(
-            'flex h-full flex-col items-start gap-2.5 rounded-lg border px-4 py-4 transition-colors duration-200 md:px-5 md:py-5',
+            'flex h-full flex-col items-start gap-2.5 rounded-lg border px-4 py-3 transition-colors duration-200 md:px-5 md:py-4',
             isDark
-              ? 'border-white/12 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]'
-              : 'border-black/10 bg-black/[0.02] hover:border-black/16 hover:bg-black/[0.035]',
+              ? 'border-white/12 bg-white/3 hover:border-white/20 hover:bg-white/5'
+              : 'border-black/10 bg-black/2 hover:border-black/16 hover:bg-black/[0.035]',
           )}
         >
           <span
             className={cn(
-              'text-[10px] font-medium tabular-nums tracking-[0.12em]',
+              'text-body-2xs font-medium tabular-nums tracking-[0.12em]',
               isDark ? 'text-white/30' : 'text-black/28',
             )}
           >
@@ -387,7 +387,7 @@ const ProjectDetailPage = () => {
           {intro && (
             <p
               className={cn(
-                'm-0 text-base font-medium leading-[1.75] md:text-lg md:leading-[1.8]',
+                'm-0 break-keep [overflow-wrap:anywhere] text-pretty text-base font-medium leading-[1.75] md:text-lg md:leading-[1.8]',
                 isDark ? 'text-white/85' : 'text-black/80',
               )}
             >
@@ -411,15 +411,15 @@ const ProjectDetailPage = () => {
               )}
             >
               {roleMetadata.length > 0 && (
-                <dl className='m-0 grid grid-cols-1 gap-y-3 text-sm leading-relaxed md:grid-cols-[2fr_2fr_6fr] md:gap-x-8'>
+                <dl className='m-0 grid grid-cols-1 gap-y-3 text-sm leading-relaxed sm:grid-cols-[2fr_2fr_4fr] sm:gap-x-6 md:grid-cols-[2fr_2fr_6fr] md:gap-x-8'>
                   {roleMetadata.map(({ label, value }) => (
                     <div
                       key={label}
                       className={cn(
                         'flex min-w-0 flex-col items-start gap-1',
-                        label === 'Team' && 'md:col-start-1',
-                        label === 'Contribution' && 'md:col-start-2',
-                        label === 'Role' && 'md:col-start-3',
+                        label === 'Team' && 'sm:col-start-1',
+                        label === 'Contribution' && 'sm:col-start-2',
+                        label === 'Role' && 'sm:col-start-3',
                       )}
                     >
                       <dt className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
@@ -465,13 +465,7 @@ const ProjectDetailPage = () => {
                   <BodyText isDark={isDark}>{impact}</BodyText>
                 )
               }
-              renderNotes={notes =>
-                notes.length > 1 ? (
-                  <ItemList items={notes} isDark={isDark} />
-                ) : (
-                  <BodyText isDark={isDark}>{notes[0]}</BodyText>
-                )
-              }
+              renderNotes={notes => <ItemList items={notes} isDark={isDark} />}
             />
           </section>
         )}
