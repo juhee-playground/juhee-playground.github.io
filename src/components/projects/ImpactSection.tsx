@@ -6,11 +6,64 @@ import { TImpactMetric, parseImpactMetrics } from '@/utils/parseImpactMetrics';
 interface IImpactSectionProps {
   readonly items: readonly string[];
   readonly isDark: boolean;
-  readonly fallback: ReactNode;
   readonly renderNotes: (notes: readonly string[]) => ReactNode;
 }
 
+interface IImpactHighlightsProps {
+  readonly items: readonly string[];
+  readonly isDark: boolean;
+}
+
 const WIDE_GRID_COUNT = 4;
+const NUMBER_LENGTH = 2;
+const SINGLE_COUNT = 1;
+const PAIR_COUNT = 2;
+
+const getDividerClass = (isDark: boolean) => (isDark ? 'border-white/10' : 'border-black/8');
+
+const getHighlightGridClass = (count: number) =>
+  count % PAIR_COUNT === 0 ? 'sm:grid-cols-2' : 'sm:grid-cols-3';
+
+/** 정량 지표가 없을 때 같은 구분선·그리드 틀로 성과 문장을 보여준다. */
+const ImpactHighlights = ({ items, isDark }: IImpactHighlightsProps) => {
+  const textClass = cn(
+    'm-0 break-keep text-pretty font-semibold leading-relaxed [overflow-wrap:anywhere]',
+    isDark ? 'text-white/90' : 'text-[#181717]',
+  );
+
+  if (items.length === SINGLE_COUNT) {
+    return (
+      <div className={cn('border-t pt-5', getDividerClass(isDark))}>
+        <p className={cn(textClass, 'max-w-3xl text-base md:text-lg')}>{items[0]}</p>
+      </div>
+    );
+  }
+
+  return (
+    <ol
+      className={cn(
+        'm-0 grid list-none grid-cols-1 gap-x-4 gap-y-6 border-t p-0 pt-5 md:gap-x-6',
+        getHighlightGridClass(items.length),
+        getDividerClass(isDark),
+      )}
+    >
+      {items.map((item, index) => (
+        <li key={`${item}_${index}`} className='flex min-w-0 flex-col gap-2'>
+          <span
+            aria-hidden
+            className={cn(
+              'font-mono text-xs tabular-nums md:text-sm',
+              isDark ? 'text-white/45' : 'text-black/40',
+            )}
+          >
+            {String(index + 1).padStart(NUMBER_LENGTH, '0')}
+          </span>
+          <p className={cn(textClass, 'text-[15px] md:text-base')}>{item}</p>
+        </li>
+      ))}
+    </ol>
+  );
+};
 
 const ImpactMetric = ({ metric, isDark }: { readonly metric: TImpactMetric; readonly isDark: boolean }) => (
   <div className='flex min-w-0 flex-col gap-1.5'>
@@ -31,14 +84,14 @@ const ImpactMetric = ({ metric, isDark }: { readonly metric: TImpactMetric; read
   </div>
 );
 
-export const ImpactSection = ({ items, isDark, fallback, renderNotes }: IImpactSectionProps) => {
+export const ImpactSection = ({ items, isDark, renderNotes }: IImpactSectionProps) => {
   const { metrics, notes } = parseImpactMetrics(items);
 
   if (metrics.length === 0) {
-    return <>{fallback}</>;
+    return <ImpactHighlights items={items} isDark={isDark} />;
   }
 
-  const dividerClass = isDark ? 'border-white/10' : 'border-black/8';
+  const dividerClass = getDividerClass(isDark);
 
   return (
     <div className='flex flex-col gap-6'>

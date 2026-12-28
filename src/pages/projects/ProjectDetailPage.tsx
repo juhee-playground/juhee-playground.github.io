@@ -461,13 +461,6 @@ const ProjectDetailPage = () => {
             <ImpactSection
               items={impactItems}
               isDark={isDark}
-              fallback={
-                impactItems.length > 1 ? (
-                  <ItemList items={impactItems} isDark={isDark} />
-                ) : (
-                  <BodyText isDark={isDark}>{impact}</BodyText>
-                )
-              }
               renderNotes={notes => <ItemList items={notes} isDark={isDark} />}
             />
           </section>
