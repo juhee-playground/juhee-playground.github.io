@@ -4,6 +4,9 @@ import { Link, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 
 import { ArchitectureSection } from '@/components/projects/ArchitectureSection';
+import { ImpactSection } from '@/components/projects/ImpactSection';
+import { ScreenshotsSection } from '@/components/projects/ScreenshotsSection';
+import { TechnicalDecisionsSection } from '@/components/projects/TechnicalDecisionsSection';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { cn } from '@/utils/classNames';
@@ -280,7 +283,7 @@ const ProjectDetailPage = () => {
   const companyName = companies?.find(company => company.id === project?.companyId)?.name;
 
   const bgClass = cn(
-    'min-h-screen w-full',
+    'min-h-screen w-full min-w-0',
     isDark ? 'bg-[#181717] text-white' : 'bg-[#fafafa] text-[#181717]',
   );
 
@@ -309,6 +312,9 @@ const ProjectDetailPage = () => {
   const featureItems = toContentItems(keyFeatures);
   const architectureItems = toContentItems(architecture);
   const impactItems = toContentItems(impact);
+  const screenshots = project.screenshots ?? [];
+  const technicalDecisions = project.technicalDecisions ?? [];
+  const retrospective = project.retrospective?.trim() || '';
 
   const keywords = toSelectNames(project.keywords);
   const domains = toSelectNames(project.domain);
@@ -397,21 +403,6 @@ const ProjectDetailPage = () => {
             </div>
           )}
 
-          {(techStack.length > 0 || mainSkills.length > 0) && (
-            <div className='flex flex-col gap-2'>
-              <p className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
-                Tech Stack
-              </p>
-              <div className='flex flex-wrap gap-1.5'>
-                {[...mainSkills, ...techStack.filter(stack => !mainSkills.includes(stack))].map(
-                  label => (
-                    <MetaChip key={label} label={label} isDark={isDark} />
-                  ),
-                )}
-              </div>
-            </div>
-          )}
-
           {hasRoleMeta && (
             <div
               className={cn(
@@ -443,9 +434,57 @@ const ProjectDetailPage = () => {
               )}
             </div>
           )}
+
+          {(techStack.length > 0 || mainSkills.length > 0) && (
+            <div className='flex flex-col gap-2'>
+              <p className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
+                Tech Stack
+              </p>
+              <div className='flex flex-wrap gap-1.5'>
+                {[...mainSkills, ...techStack.filter(stack => !mainSkills.includes(stack))].map(
+                  label => (
+                    <MetaChip key={label} label={label} isDark={isDark} />
+                  ),
+                )}
+              </div>
+            </div>
+          )}
         </header>
 
-        {/* Section 2. Key Contributions */}
+        {/* Section 2. Impact */}
+        {hasImpact && (
+          <section className='flex flex-col gap-5'>
+            <SectionHeading isDark={isDark}>Impact</SectionHeading>
+            <ImpactSection
+              items={impactItems}
+              isDark={isDark}
+              fallback={
+                impactItems.length > 1 ? (
+                  <ItemList items={impactItems} isDark={isDark} />
+                ) : (
+                  <BodyText isDark={isDark}>{impact}</BodyText>
+                )
+              }
+              renderNotes={notes =>
+                notes.length > 1 ? (
+                  <ItemList items={notes} isDark={isDark} />
+                ) : (
+                  <BodyText isDark={isDark}>{notes[0]}</BodyText>
+                )
+              }
+            />
+          </section>
+        )}
+
+        {/* Section 3. Screenshots */}
+        {screenshots.length > 0 && (
+          <section className='flex min-w-0 flex-col gap-5'>
+            <SectionHeading isDark={isDark}>Screenshots</SectionHeading>
+            <ScreenshotsSection key={project.slug} items={screenshots} projectName={project.name} isDark={isDark} />
+          </section>
+        )}
+
+        {/* Section 4. Key Contributions */}
         {hasContributions && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Key Contributions</SectionHeading>
@@ -453,7 +492,7 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 3. Problem */}
+        {/* Section 5. Problem */}
         {hasProblemSolution && (
           <section className='flex flex-col gap-4'>
             <SectionHeading isDark={isDark}>
@@ -494,7 +533,7 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 4. Key Implementations */}
+        {/* Section 6. Key Implementations */}
         {hasKeyImplementations && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Key Implementations</SectionHeading>
@@ -511,7 +550,7 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 5. Architecture */}
+        {/* Section 7. Architecture */}
         {hasArchitecture && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Architecture</SectionHeading>
@@ -529,15 +568,19 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 6. Impact */}
-        {hasImpact && (
+        {/* Section 8. Technical Decisions */}
+        {technicalDecisions.length > 0 && (
           <section className='flex flex-col gap-5'>
-            <SectionHeading isDark={isDark}>Impact</SectionHeading>
-            {impactItems.length > 1 ? (
-              <ItemList items={impactItems} isDark={isDark} />
-            ) : (
-              <BodyText isDark={isDark}>{impact}</BodyText>
-            )}
+            <SectionHeading isDark={isDark}>Technical Decisions</SectionHeading>
+            <TechnicalDecisionsSection items={technicalDecisions} isDark={isDark} />
+          </section>
+        )}
+
+        {/* Section 9. Retrospective */}
+        {retrospective && (
+          <section className='flex flex-col gap-4'>
+            <SectionHeading isDark={isDark}>Retrospective</SectionHeading>
+            <BodyText isDark={isDark}>{retrospective}</BodyText>
           </section>
         )}
 
