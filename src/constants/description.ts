@@ -1,26 +1,25 @@
+export const DEVELOPER_OVERVIEW = {
+  title: 'How I Work',
+  summary: '서비스를 만들고 개선하는 과정에서 중요하게 여기는 것들',
+};
+
 const CONTENT_MAIN = [
   {
-    content: '사용자 흐름을 파악해 불편한 UX를 개선하고 반복 작업을 최소화',
-    bold: '불편한 UX를 개선하고 반복 작업을 최소화',
+    content: '반복되는 업무는 자동화하고, 불필요한 사용자 동선은 줄입니다.',
+    bold: '반복되는 업무는 자동화하고',
   },
   {
-    content: 'Drag & Resize, Undo 등 복잡한 사용자 인터랙션 구현',
-    bold: '복잡한 사용자 인터랙션 구현',
+    content: '한 달 뒤에 봐도 이해되고, 다른 사람이 고치기 쉬운 코드를 작성합니다.',
+    bold: '다른 사람이 고치기 쉬운 코드',
   },
   {
-    content: '서버 상태와 화면의 변경 상태를 구분하고, 실시간 데이터 동기화 구조 설계',
-    bold: '서버 상태와 화면의 변경 상태를 구분',
+    content: '성능이나 구조를 개선하기 전에 기존 동작과 데이터 흐름부터 분석합니다.',
+    bold: '기존 동작과 데이터 흐름부터 분석',
   },
   {
-    content: '초기 제품 개발부터 기능 확장, 테스트, 배포까지 제품 개발 전반 경험',
-    bold: '제품 개발 전반 경험',
+    content: '만든 서비스는 직접 써보며 계속 개선합니다.',
+    bold: '직접 써보며 계속 개선',
   },
 ];
 
 export default CONTENT_MAIN;
-
-/** Overview 상단 / 소개용 한 줄 정의 */
-export const DEVELOPER_OVERVIEW = {
-  title: 'User-focused Frontend Engineer',
-  summary: '불편한 점을 발견하고, 사용하기 쉽게 만드는 프런트엔드 개발자',
-};

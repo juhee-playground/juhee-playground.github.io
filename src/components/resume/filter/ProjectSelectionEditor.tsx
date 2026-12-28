@@ -27,7 +27,7 @@ export const ProjectSelectionEditor = ({
       )}
     >
       <p className={cn('mb-2 text-[11px]', isDark ? 'text-white/45' : 'text-black/45')}>
-        isVisible 기본 선택 · 숨긴 프로젝트도 체크해서 이력서에 넣을 수 있어요
+        기본 이력서 프로젝트 · 숨긴 프로젝트도 체크해서 넣을 수 있어요
       </p>
       <div className='flex flex-wrap gap-2'>
         {projects.map(project => {

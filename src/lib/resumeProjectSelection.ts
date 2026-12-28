@@ -1,3 +1,5 @@
+import { isDefaultResumeProject } from '@/utils/resumeDisplay';
+
 const STORAGE_KEY = 'resume.selectedProjectIds';
 
 export const readResumeProjectSelection = (): readonly string[] | null => {
@@ -17,4 +19,4 @@ export const writeResumeProjectSelection = (projectIds: readonly string[]): void
 };
 
 export const getDefaultResumeProjectIds = (projects: readonly IProjectData[]): readonly string[] =>
-  projects.filter(project => project.isVisible).map(project => project.id).filter(Boolean);
+  projects.filter(isDefaultResumeProject).map(project => project.id).filter(Boolean);

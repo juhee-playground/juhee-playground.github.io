@@ -1,4 +1,33 @@
-import CONTENT_MAIN, { DEVELOPER_OVERVIEW } from '@/constants/description';
+const RESUME_SUMMARY = {
+  title:
+    '사용하기 편한 제품과 유지보수하기 좋은 코드를 만드는 프런트엔드 개발자.',
+
+  summary:
+    'B2B 협업 플랫폼과 스포츠 데이터 분석 서비스를 개발하며, 제품의 초기 개발부터 기능 확장, 배포 및 운영까지 경험했습니다.',
+
+  items: [
+    {
+      content:
+        '사용자의 불편을 제품 기능으로 해결해 왔습니다.',
+      bold: '불편을 제품 기능으로 해결',
+    },
+    {
+      content:
+        '복잡한 인터랙션과 데이터 흐름을 구조적으로 설계하고 구현합니다.',
+      bold: '복잡한 인터랙션과 데이터 흐름',
+    },
+    {
+      content:
+        '코드의 가독성과 책임 분리를 중요하게 생각하며 지속 가능한 구조를 고민합니다.',
+      bold: '코드의 가독성과 책임 분리',
+    },
+    {
+      content:
+        '일상에서 발견한 문제를 직접 서비스로 만들어 해결하는 것을 좋아합니다.',
+      bold: '직접 서비스로 만들어 해결',
+    },
+  ],
+} as const;
 
 export type TOverviewItem = {
   readonly content: string;
@@ -15,9 +44,9 @@ export type TOverviewDraft = {
 const STORAGE_KEY = 'resume.overviewDraft';
 
 export const getDefaultOverviewDraft = (): TOverviewDraft => ({
-  title: DEVELOPER_OVERVIEW.title,
-  summary: DEVELOPER_OVERVIEW.summary,
-  items: CONTENT_MAIN.map(item => ({
+  title: RESUME_SUMMARY.title,
+  summary: RESUME_SUMMARY.summary,
+  items: RESUME_SUMMARY.items.map(item => ({
     content: item.content,
     bold: item.bold,
   })),

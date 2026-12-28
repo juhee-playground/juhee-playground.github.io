@@ -4,11 +4,17 @@ import { Link, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 
 import { ArchitectureSection } from '@/components/projects/ArchitectureSection';
+import { ImpactSection } from '@/components/projects/ImpactSection';
+import { RetrospectiveSection } from '@/components/projects/RetrospectiveSection';
+import { ScreenshotsSection } from '@/components/projects/ScreenshotsSection';
+import { TechnicalDecisionsSection } from '@/components/projects/TechnicalDecisionsSection';
 import useCompaniesQuery from '@/hooks/queries/useCompaniesQuery';
 import useProjectsQuery from '@/hooks/queries/useProjectsQuery';
 import { cn } from '@/utils/classNames';
 import formatTeamComposition from '@/utils/formatTeamComposition';
 import { sortProjectsByDisplayOrder } from '@/utils/sortProjectsByDisplayOrder';
+
+const SHOW_ARCHITECTURE = false;
 
 const splitContentLines = (content: string): readonly string[] =>
   content
@@ -144,51 +150,67 @@ interface IBrowseNavProps {
   readonly isDark: boolean;
 }
 
+const MOBILE_NAME_LIMIT = 8;
+
+const shortenProjectName = (name: string): string => {
+  const compact = name.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  if (compact.length <= MOBILE_NAME_LIMIT) return compact;
+  return `${compact.slice(0, MOBILE_NAME_LIMIT)}…`;
+};
+
 /** 상세 페이지 안에서 이전/다음 프로젝트로 이동 (Portfolio로 나가지 않음) */
-const ProjectBrowseNav = ({ previousProject, nextProject, isDark }: IBrowseNavProps) => (
-  <nav
-    aria-label='Project navigation'
-    className='flex items-center justify-between gap-3'
-  >
-    {previousProject ? (
-      <Link
-        to={`/projects/${previousProject.slug}`}
-        className={cn(
-          'min-w-0 flex-1 truncate text-sm no-underline transition-colors',
-          isDark ? 'text-white/50 hover:text-white/85' : 'text-black/45 hover:text-black/75',
-        )}
-      >
-        {previousProject.name}
-      </Link>
-    ) : (
-      <span className='flex-1' />
-    )}
+const ProjectBrowseNav = ({ previousProject, nextProject, isDark }: IBrowseNavProps) => {
+  const sideLinkClass = cn(
+    'flex min-w-0 flex-1 items-center gap-1 text-sm no-underline transition-colors',
+    isDark ? 'text-white/70 hover:text-white' : 'text-black/65 hover:text-black/90',
+  );
 
-    <Link
-      to='/projects'
-      className={cn(
-        'shrink-0 text-xs font-medium transition-colors',
-        isDark ? 'text-white/40 hover:text-white/70' : 'text-black/35 hover:text-black/60',
-      )}
+  return (
+    <nav
+      aria-label='Project navigation'
+      className='flex items-center justify-between gap-2 sm:gap-3'
     >
-      All Projects
-    </Link>
+      {previousProject ? (
+        <Link
+          to={`/projects/${previousProject.slug}`}
+          aria-label={`이전 프로젝트: ${previousProject.name}`}
+          className={sideLinkClass}
+        >
+          <span aria-hidden='true' className='shrink-0'>←</span>
+          <span className='truncate md:hidden'>{shortenProjectName(previousProject.name)}</span>
+          <span className='hidden truncate md:inline'>{previousProject.name}</span>
+        </Link>
+      ) : (
+        <span className='flex-1' />
+      )}
 
-    {nextProject ? (
       <Link
-        to={`/projects/${nextProject.slug}`}
+        to='/projects'
         className={cn(
-          'min-w-0 flex-1 truncate text-right text-sm no-underline transition-colors',
-          isDark ? 'text-white/50 hover:text-white/85' : 'text-black/45 hover:text-black/75',
+          'shrink-0 text-xs font-medium transition-colors',
+          isDark ? 'text-white/60 hover:text-white/90' : 'text-black/55 hover:text-black/80',
         )}
       >
-        {nextProject.name}
+        <span className='md:hidden'>목록</span>
+        <span className='hidden md:inline'>All Projects</span>
       </Link>
-    ) : (
-      <span className='flex-1' />
-    )}
-  </nav>
-);
+
+      {nextProject ? (
+        <Link
+          to={`/projects/${nextProject.slug}`}
+          aria-label={`다음 프로젝트: ${nextProject.name}`}
+          className={cn(sideLinkClass, 'justify-end text-right')}
+        >
+          <span className='truncate md:hidden'>{shortenProjectName(nextProject.name)}</span>
+          <span className='hidden truncate md:inline'>{nextProject.name}</span>
+          <span aria-hidden='true' className='shrink-0'>→</span>
+        </Link>
+      ) : (
+        <span className='flex-1' />
+      )}
+    </nav>
+  );
+};
 
 interface IContributionCardsProps {
   readonly items: readonly string[];
@@ -209,15 +231,15 @@ const ContributionCards = ({ items, isDark }: IContributionCardsProps) => {
         <article
           key={`contribution_${index}`}
           className={cn(
-            'flex h-full flex-col items-start gap-2.5 rounded-lg border px-4 py-4 transition-colors duration-200 md:px-5 md:py-5',
+            'flex h-full flex-col items-start gap-2.5 rounded-lg border px-4 py-3 transition-colors duration-200 md:px-5 md:py-4',
             isDark
-              ? 'border-white/12 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]'
-              : 'border-black/10 bg-black/[0.02] hover:border-black/16 hover:bg-black/[0.035]',
+              ? 'border-white/12 bg-white/3 hover:border-white/20 hover:bg-white/5'
+              : 'border-black/10 bg-black/2 hover:border-black/16 hover:bg-black/[0.035]',
           )}
         >
           <span
             className={cn(
-              'text-[10px] font-medium tabular-nums tracking-[0.12em]',
+              'text-body-2xs font-medium tabular-nums tracking-[0.12em]',
               isDark ? 'text-white/30' : 'text-black/28',
             )}
           >
@@ -248,10 +270,9 @@ const ProjectDetailPage = () => {
   }, [slug]);
 
   const companies = companyQuery.data ?? [];
-  const companyTypeById = Object.fromEntries(companies.map(company => [company.id, company.type]));
   const visibleProjects = sortProjectsByDisplayOrder(
     (data ?? []).filter(item => item.isVisible && item.slug),
-    companyTypeById,
+    companies,
   );
   const projectIndex = visibleProjects.findIndex(item => item.slug === slug);
   const project = projectIndex >= 0 ? visibleProjects[projectIndex] : data?.find(item => item.slug === slug);
@@ -264,7 +285,7 @@ const ProjectDetailPage = () => {
   const companyName = companies?.find(company => company.id === project?.companyId)?.name;
 
   const bgClass = cn(
-    'min-h-screen w-full',
+    'min-h-screen w-full min-w-0',
     isDark ? 'bg-[#181717] text-white' : 'bg-[#fafafa] text-[#181717]',
   );
 
@@ -293,6 +314,9 @@ const ProjectDetailPage = () => {
   const featureItems = toContentItems(keyFeatures);
   const architectureItems = toContentItems(architecture);
   const impactItems = toContentItems(impact);
+  const screenshots = project.screenshots ?? [];
+  const technicalDecisions = project.technicalDecisions ?? [];
+  const retrospectiveGroups = project.retrospectiveGroups ?? [];
 
   const keywords = toSelectNames(project.keywords);
   const domains = toSelectNames(project.domain);
@@ -365,7 +389,7 @@ const ProjectDetailPage = () => {
           {intro && (
             <p
               className={cn(
-                'm-0 text-base font-medium leading-[1.75] md:text-lg md:leading-[1.8]',
+                'm-0 break-keep [overflow-wrap:anywhere] text-pretty text-base font-medium leading-[1.75] md:text-lg md:leading-[1.8]',
                 isDark ? 'text-white/85' : 'text-black/80',
               )}
             >
@@ -378,6 +402,38 @@ const ProjectDetailPage = () => {
               {keywords.map(label => (
                 <MetaChip key={label} label={label} isDark={isDark} />
               ))}
+            </div>
+          )}
+
+          {hasRoleMeta && (
+            <div
+              className={cn(
+                'border-t pt-4',
+                isDark ? 'border-white/10' : 'border-black/8',
+              )}
+            >
+              {roleMetadata.length > 0 && (
+                <dl className='m-0 grid grid-cols-1 gap-y-3 text-sm leading-relaxed sm:grid-cols-[2fr_2fr_4fr] sm:gap-x-6 md:grid-cols-[2fr_2fr_6fr] md:gap-x-8'>
+                  {roleMetadata.map(({ label, value }) => (
+                    <div
+                      key={label}
+                      className={cn(
+                        'flex min-w-0 flex-col items-start gap-1',
+                        label === 'Team' && 'sm:col-start-1',
+                        label === 'Contribution' && 'sm:col-start-2',
+                        label === 'Role' && 'sm:col-start-3',
+                      )}
+                    >
+                      <dt className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
+                        {label}
+                      </dt>
+                      <dd className={cn('m-0 break-words', isDark ? 'text-white/80' : 'text-black/75')}>
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
           )}
 
@@ -395,41 +451,29 @@ const ProjectDetailPage = () => {
               </div>
             </div>
           )}
-
-          {hasRoleMeta && (
-            <div
-              className={cn(
-                'border-t pt-4',
-                isDark ? 'border-white/10' : 'border-black/8',
-              )}
-            >
-              {roleMetadata.length > 0 && (
-                <dl className='m-0 grid grid-cols-1 gap-y-3 text-sm leading-relaxed md:grid-cols-[2fr_2fr_6fr] md:gap-x-8'>
-                  {roleMetadata.map(({ label, value }) => (
-                    <div
-                      key={label}
-                      className={cn(
-                        'flex min-w-0 flex-col items-start gap-1',
-                        label === 'Team' && 'md:col-start-1',
-                        label === 'Contribution' && 'md:col-start-2',
-                        label === 'Role' && 'md:col-start-3',
-                      )}
-                    >
-                      <dt className={cn('m-0 text-xs font-semibold uppercase tracking-wider', mutedText)}>
-                        {label}
-                      </dt>
-                      <dd className={cn('m-0 break-words', isDark ? 'text-white/80' : 'text-black/75')}>
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          )}
         </header>
 
-        {/* Section 2. Key Contributions */}
+        {/* Section 2. Impact */}
+        {hasImpact && (
+          <section className='flex flex-col gap-5'>
+            <SectionHeading isDark={isDark}>Impact</SectionHeading>
+            <ImpactSection
+              items={impactItems}
+              isDark={isDark}
+              renderNotes={notes => <ItemList items={notes} isDark={isDark} />}
+            />
+          </section>
+        )}
+
+        {/* Section 3. Screenshots */}
+        {screenshots.length > 0 && (
+          <section className='flex min-w-0 flex-col gap-5'>
+            <SectionHeading isDark={isDark}>Screenshots</SectionHeading>
+            <ScreenshotsSection key={project.slug} items={screenshots} projectName={project.name} isDark={isDark} />
+          </section>
+        )}
+
+        {/* Section 4. Key Contributions */}
         {hasContributions && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Key Contributions</SectionHeading>
@@ -437,7 +481,7 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 3. Problem */}
+        {/* Section 5. Problem */}
         {hasProblemSolution && (
           <section className='flex flex-col gap-4'>
             <SectionHeading isDark={isDark}>
@@ -478,7 +522,7 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 4. Key Implementations */}
+        {/* Section 6. Key Implementations */}
         {hasKeyImplementations && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Key Implementations</SectionHeading>
@@ -495,8 +539,8 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 5. Architecture */}
-        {hasArchitecture && (
+        {/* Section 7. Architecture */}
+        {SHOW_ARCHITECTURE && hasArchitecture && (
           <section className='flex flex-col gap-5'>
             <SectionHeading isDark={isDark}>Architecture</SectionHeading>
             <ArchitectureSection
@@ -513,15 +557,19 @@ const ProjectDetailPage = () => {
           </section>
         )}
 
-        {/* Section 6. Impact */}
-        {hasImpact && (
+        {/* Section 8. Technical Decisions */}
+        {technicalDecisions.length > 0 && (
           <section className='flex flex-col gap-5'>
-            <SectionHeading isDark={isDark}>Impact</SectionHeading>
-            {impactItems.length > 1 ? (
-              <ItemList items={impactItems} isDark={isDark} />
-            ) : (
-              <BodyText isDark={isDark}>{impact}</BodyText>
-            )}
+            <SectionHeading isDark={isDark}>Technical Decisions</SectionHeading>
+            <TechnicalDecisionsSection items={technicalDecisions} isDark={isDark} />
+          </section>
+        )}
+
+        {/* Section 9. Retrospective */}
+        {retrospectiveGroups.length > 0 && (
+          <section className='flex flex-col gap-5'>
+            <SectionHeading isDark={isDark}>Retrospective</SectionHeading>
+            <RetrospectiveSection groups={retrospectiveGroups} isDark={isDark} />
           </section>
         )}
 

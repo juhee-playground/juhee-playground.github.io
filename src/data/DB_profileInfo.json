@@ -17,7 +17,27 @@
     "icon": "⚽️",
     "title": "HOBBY",
     "isBasic": true,
-    "basic": [{ "ko": "풋살", "en": "Futsal" }],
+    "basic": [
+      {
+        "ko": "풋살\n(4년간 운영진으로 참여하며 다양한 구성원과 협력)",
+        "en": "Futsal (4 years as a staff member, collaborating with diverse members)"
+      }
+    ],
+    "isSubTitle": false,
+    "subTitle": [],
+    "isSpaceBetween": false,
+    "spaceBetween": []
+  },
+  {
+    "icon": "⚽️",
+    "title": "SPECIALTY",
+    "isBasic": true,
+    "basic": [
+      {
+        "ko": "끈기\n(쉽게 포기하지 않고 끝까지 해결 방법을 찾아내는 태도)",
+        "en": "Persistence (finding a solution through difficult situations without giving up)"
+      }
+    ],
     "isSubTitle": false,
     "subTitle": [],
     "isSpaceBetween": false,
@@ -33,7 +53,7 @@
     "isSpaceBetween": true,
     "spaceBetween": [
       {
-        "text": { "ko": "한양여자 대학교", "en": "Hanyang Women's University" },
+        "text": { "ko": "한양여자대학교", "en": "Hanyang Women's University" },
         "date": "2014.02"
       }
     ]

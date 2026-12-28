@@ -1,18 +1,31 @@
+import { sortProjectsByResumeOrder } from './sortProjectsByResumeOrder';
+
 type TProjectOrderFields = {
   readonly companyId: string;
+  readonly slug: string;
   readonly period: string;
+  readonly resumeOrder: number | null;
 };
 
+type TCompanyOrderFields = {
+  readonly id: string;
+  readonly order: number;
+};
+
+const MISSING_ORDER = Number.MAX_SAFE_INTEGER;
+
+/** 회사 `order` 순으로 묶고, 같은 회사 안에서는 `resumeOrder` 순으로 정렬한다. */
 export const sortProjectsByDisplayOrder = <T extends TProjectOrderFields>(
   projects: readonly T[],
-  companyTypeById: Readonly<Record<string, string>>,
-): T[] =>
-  [...projects].sort((a, b) => {
-    const aIsSideProject = companyTypeById[a.companyId] === 'T';
-    const bIsSideProject = companyTypeById[b.companyId] === 'T';
-    if (aIsSideProject !== bIsSideProject) return aIsSideProject ? 1 : -1;
+  companies: readonly TCompanyOrderFields[],
+): T[] => {
+  const orderById = new Map(companies.map(company => [company.id, company.order]));
+  const readCompanyOrder = (companyId: string) => orderById.get(companyId) ?? MISSING_ORDER;
+  const companyIds = [...new Set(projects.map(project => project.companyId))].sort(
+    (a, b) => readCompanyOrder(a) - readCompanyOrder(b),
+  );
 
-    const startA = a.period?.split('~')[0]?.trim() || '0000-00-00';
-    const startB = b.period?.split('~')[0]?.trim() || '0000-00-00';
-    return startB.localeCompare(startA);
-  });
+  return companyIds.flatMap(companyId =>
+    sortProjectsByResumeOrder(projects.filter(project => project.companyId === companyId)),
+  );
+};

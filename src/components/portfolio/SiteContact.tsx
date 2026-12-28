@@ -39,10 +39,6 @@ const SiteContact = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <p className='text-sm leading-relaxed' style={{ color: gb.textDim }}>
-        새로운 기회나 협업에 열려 있습니다. 언제든지 연락주세요.
-      </p>
-
       <ul className='flex flex-col gap-5 m-0 p-0 list-none'>
         {visibleCards.map(({ key, label, value, href }) => {
           const isSecret = key === 'email';
